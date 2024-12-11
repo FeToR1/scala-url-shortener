@@ -5,7 +5,7 @@ import zio._
 
 import java.util.UUID
 
-final case class GenericCrudService[Entity <: BaseEntity, DTO <: BaseDTO](
+class GenericCrudService[Entity <: BaseEntity, DTO <: BaseDTO](
     repository: CrudRepository[Entity],
     converter: DTOConverter[Entity, DTO]
 ) extends CrudService[Entity, DTO] {
@@ -30,12 +30,4 @@ final case class GenericCrudService[Entity <: BaseEntity, DTO <: BaseDTO](
       entity <- converter.fromDTO(dto)
       updatedEntity <- repository.update(entity)
     } yield converter.toDTO(updatedEntity)
-}
-
-object GenericCrudService {
-  def layer[Entity <: BaseEntity, DTO <: BaseDTO](
-      repository: CrudRepository[Entity],
-      converter: DTOConverter[Entity, DTO]
-  ): ULayer[CrudService[Entity, DTO]] =
-    ZLayer.succeed(GenericCrudService(repository, converter))
 }

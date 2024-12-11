@@ -11,8 +11,8 @@ final case class User(
     fullName: String,
     email: String,
     password: String,
-    createdAt: Instant,
-    updatedAt: Instant
+    createdAt: Long,
+    updatedAt: Long
 ) extends BaseEntity
 
 final case class UserDTO(
@@ -24,14 +24,14 @@ final case class UserDTO(
 object UserConverter extends DTOConverter[User, UserDTO] {
   override def fromDTO(dto: UserDTO): UIO[User] =
     for {
-      now <- ZIO.succeed(Instant.now())
+      now <- ZIO.succeed(Instant.now().toEpochMilli)
     } yield User(
-      UUID.randomUUID(),
-      dto.fullName,
-      dto.email,
-      dto.password,
-      now,
-      now
+      userId = UUID.randomUUID(),
+      fullName = dto.fullName,
+      email = dto.email,
+      password = dto.password,
+      createdAt = now,
+      updatedAt = now
     )
 
   override def toDTO(entity: User): UserDTO =

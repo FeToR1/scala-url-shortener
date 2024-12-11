@@ -1,5 +1,6 @@
 package domain.models
 
+import domain.models._
 import domain.traits.{BaseDTO, BaseEntity, DTOConverter}
 import zio.*
 
@@ -11,8 +12,8 @@ final case class Link(
     userId: UUID,
     originalUrl: String,
     shortUrl: String,
-    createdAt: Instant,
-    updatedAt: Instant,
+    createdAt: Long,
+    updatedAt: Long,
     clicksCount: Int
 ) extends BaseEntity
 
@@ -25,7 +26,7 @@ final case class LinkDTO(
 object LinkConverter extends DTOConverter[Link, LinkDTO] {
   override def fromDTO(dto: LinkDTO): UIO[Link] =
     for {
-      now <- ZIO.succeed(Instant.now())
+      now <- ZIO.succeed(Instant.now().toEpochMilli)
     } yield Link(
       id = UUID.randomUUID(),
       userId = dto.userId,
