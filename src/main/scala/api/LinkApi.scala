@@ -1,15 +1,14 @@
 package api
 
 import domain.models.*
-import domain.traits.*
-import services.LinkService
-import zio.{http, *}
+import services.LinkServiceLive
+import zio.*
 import zio.http.*
 import zio.json.*
 
 import java.util.UUID
 
-final case class LinkApi(linkService: LinkService) {
+final case class LinkApi(linkService: LinkServiceLive) {
 
   val routes: Routes[Any, Response] =
     Routes(
@@ -90,7 +89,6 @@ final case class LinkApi(linkService: LinkService) {
             .get(UUID.fromString(id))
             .flatMap {
               case Some(linkDTO) =>
-                // Regenerate the short URL (implementation not shown here)
                 val newLinkDTO = linkDTO.copy(shortUrl = "new-short-url")
                 linkService
                   .update(newLinkDTO)
@@ -106,7 +104,6 @@ final case class LinkApi(linkService: LinkService) {
 
 object LinkApi {
 
-  val layer: URLayer[LinkService, LinkApi] =
+  val layer: URLayer[LinkServiceLive, LinkApi] =
     ZLayer.fromFunction(LinkApi.apply)
-
 }

@@ -6,7 +6,8 @@ import zio.*
 
 import java.util.UUID
 
-final case class UserService(
+
+final case class UserServiceLive(
     repository: CrudRepository[User],
     converter: DTOConverter[User, UserDTO]
 ) extends GenericCrudService[User, UserDTO](repository, converter) {
@@ -23,10 +24,11 @@ final case class UserService(
   }
 }
 
-object UserService {
-  def layer(
-      repository: CrudRepository[User],
-      converter: DTOConverter[User, UserDTO]
-  ): ULayer[CrudService[User, UserDTO]] =
-    ZLayer.succeed(UserService(repository, converter))
+object UserServiceLive {
+  def layer: ZLayer[
+    CrudRepository[User] & DTOConverter[User, UserDTO],
+    Throwable,
+    CrudService[User, UserDTO]
+  ] =
+    ZLayer.fromFunction(UserServiceLive.apply)
 }

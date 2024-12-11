@@ -22,6 +22,7 @@ final case class UserDTO(
 ) extends BaseDTO
 
 object UserConverter extends DTOConverter[User, UserDTO] {
+  val layer: ULayer[DTOConverter[User, UserDTO]] = ZLayer.succeed(UserConverter)
   override def fromDTO(dto: UserDTO): UIO[User] =
     for {
       now <- ZIO.succeed(Instant.now().toEpochMilli)

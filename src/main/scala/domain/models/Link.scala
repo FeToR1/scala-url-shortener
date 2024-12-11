@@ -24,11 +24,14 @@ final case class LinkDTO(
 ) extends BaseDTO
 
 object LinkDTO {
-  implicit val linkDTODecoder: JsonDecoder[LinkDTO] = DeriveJsonDecoder.gen[LinkDTO]
-  implicit val linkDTOEncoder: JsonEncoder[LinkDTO] = DeriveJsonEncoder.gen[LinkDTO]
+  implicit val linkDTODecoder: JsonDecoder[LinkDTO] =
+    DeriveJsonDecoder.gen[LinkDTO]
+  implicit val linkDTOEncoder: JsonEncoder[LinkDTO] =
+    DeriveJsonEncoder.gen[LinkDTO]
+  implicit val linkConverter: DTOConverter[Link, LinkDTO] = LinkConverter
 }
-
 object LinkConverter extends DTOConverter[Link, LinkDTO] {
+  val layer: ULayer[DTOConverter[Link, LinkDTO]] = ZLayer.succeed(LinkConverter)
   override def fromDTO(dto: LinkDTO): UIO[Link] =
     for {
       now <- ZIO.succeed(Instant.now().toEpochMilli)

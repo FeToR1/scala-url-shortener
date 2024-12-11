@@ -5,8 +5,9 @@ import domain.traits.*
 import zio.*
 
 import java.util.UUID
+import io.getquill.autoQuote
 
-final case class LinkService(
+final case class LinkServiceLive(
     repository: CrudRepository[Link],
     converter: DTOConverter[Link, LinkDTO]
 ) extends GenericCrudService[Link, LinkDTO](repository, converter) {
@@ -23,10 +24,11 @@ final case class LinkService(
   }
 }
 
-object LinkService {
-  def layer(
-      repository: CrudRepository[Link],
-      converter: DTOConverter[Link, LinkDTO]
-  ): ULayer[CrudService[Link, LinkDTO]] =
-    ZLayer.succeed(LinkService(repository, converter))
+object LinkServiceLive {
+  val layer: ZLayer[
+    CrudRepository[Link] & DTOConverter[Link, LinkDTO],
+    Nothing,
+    LinkServiceLive
+  ] =
+    ZLayer.fromFunction(LinkServiceLive.apply)
 }
