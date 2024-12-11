@@ -1,8 +1,8 @@
 package domain.models
 
-import domain.models._
 import domain.traits.{BaseDTO, BaseEntity, DTOConverter}
 import zio.*
+import zio.json.{DeriveJsonDecoder, DeriveJsonEncoder, JsonDecoder, JsonEncoder}
 
 import java.util.UUID
 import java.time.Instant
@@ -22,6 +22,11 @@ final case class LinkDTO(
     originalUrl: String,
     shortUrl: String
 ) extends BaseDTO
+
+object LinkDTO {
+  implicit val linkDTODecoder: JsonDecoder[LinkDTO] = DeriveJsonDecoder.gen[LinkDTO]
+  implicit val linkDTOEncoder: JsonEncoder[LinkDTO] = DeriveJsonEncoder.gen[LinkDTO]
+}
 
 object LinkConverter extends DTOConverter[Link, LinkDTO] {
   override def fromDTO(dto: LinkDTO): UIO[Link] =

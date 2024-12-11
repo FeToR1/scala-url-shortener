@@ -60,5 +60,5 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
 
 object UserRepositoryLive {
   val layer: ZLayer[Quill.Postgres[SnakeCase], Nothing, CrudRepository[User]] =
-    ZLayer.fromFunction(UserRepositoryLive.apply _)
+    ZLayer.fromFunction(UserRepositoryLive.apply)
 }

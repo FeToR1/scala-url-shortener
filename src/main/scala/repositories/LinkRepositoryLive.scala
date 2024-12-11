@@ -60,5 +60,5 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
 
 object LinkRepositoryLive {
   val layer: ZLayer[Quill.Postgres[SnakeCase], Nothing, CrudRepository[Link]] =
-    ZLayer.fromFunction(LinkRepositoryLive.apply _)
+    ZLayer.fromFunction(LinkRepositoryLive.apply)
 }
