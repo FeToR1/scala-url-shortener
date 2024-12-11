@@ -1,41 +1,41 @@
 package services
 
-import domain.traits.*
-import zio.*
+import domain.traits._
+import zio._
 
 import java.util.UUID
-import scala.language.reflectiveCalls
 
-final case class GenericCrudService[Entity](
-    repository: CrudRepository[Entity]
-) extends CrudService[Entity] {
+final case class GenericCrudService[Entity <: BaseEntity, DTO <: BaseDTO](
+    repository: CrudRepository[Entity],
+    converter: DTOConverter[Entity, DTO]
+) extends CrudService[Entity, DTO] {
 
-  override def create(entity: Entity): Task[UUID] =
+  override def create(dto: DTO): Task[DTO] =
     for {
-      _ <- repository.create(entity)
-    } yield entity match {
-      case e: { def id: UUID } => e.id
-      case _                   => throw new RuntimeException("Entity must have an id field")
-    }
+      entity <- converter.fromDTO(dto)
+      createdEntity <- repository.create(entity)
+    } yield converter.toDTO(createdEntity)
 
   override def delete(id: UUID): Task[Unit] =
     repository.delete(id)
 
-  override def get(id: UUID): Task[Option[Entity]] =
-    repository.get(id)
+  override def get(id: UUID): Task[Option[DTO]] =
+    repository.get(id).map(_.map(converter.toDTO))
 
-  override def getAll: Task[List[Entity]] =
-    repository.getAll()
+  override def getAll: Task[List[DTO]] =
+    repository.getAll.map(_.map(converter.toDTO))
 
-  override def update(entity: Entity): Task[Entity] =
+  override def update(dto: DTO): Task[DTO] =
     for {
-      _ <- repository.update(entity)
-    } yield entity
+      entity <- converter.fromDTO(dto)
+      updatedEntity <- repository.update(entity)
+    } yield converter.toDTO(updatedEntity)
 }
 
 object GenericCrudService {
-  def layer[Entity: Tag](
-      repository: CrudRepository[Entity]
-  ): ULayer[GenericCrudService[Entity]] =
-    ZLayer.succeed(GenericCrudService(repository))
+  def layer[Entity <: BaseEntity, DTO <: BaseDTO](
+      repository: CrudRepository[Entity],
+      converter: DTOConverter[Entity, DTO]
+  ): ULayer[CrudService[Entity, DTO]] =
+    ZLayer.succeed(GenericCrudService(repository, converter))
 }

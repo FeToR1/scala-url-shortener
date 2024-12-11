@@ -1,13 +1,13 @@
 package services
 
-import domain.models.*
-import domain.traits.CrudService
-import zio._
+import domain.models._
+import domain.traits._
 import repositories._
+import zio._
 
-
-type UserService = CrudService[User]
 object UserService {
-  val layer: URLayer[UserRepository, UserService] =
-    ZLayer.fromFunction(new GenericCrudService[User](_))
+  val layer: URLayer[CrudRepository[User], CrudService[User, UserDTO]] =
+    ZLayer.fromFunction { repository =>
+      GenericCrudService(repository, UserConverter)
+    }
 }

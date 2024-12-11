@@ -1,6 +1,6 @@
 package domain.models
 
-import domain.traits.DTOConverter
+import domain.traits.{BaseDTO, BaseEntity, DTOConverter}
 import zio.*
 
 import java.util.UUID
@@ -13,34 +13,27 @@ final case class User(
     password: String,
     createdAt: Instant,
     updatedAt: Instant
-)
+) extends BaseEntity
 
 final case class UserDTO(
     fullName: String,
     email: String,
     password: String
-)
+) extends BaseDTO
 
-object User {
-  implicit val userConverter: DTOConverter[User, UserDTO] =
-    new DTOConverter[User, UserDTO] {
-      override def fromDTO(dto: UserDTO): UIO[User] =
-        for {
-          now <- ZIO.succeed(Instant.now())
-        } yield User(
-          UUID.randomUUID(),
-          dto.fullName,
-          dto.email,
-          dto.password,
-          now,
-          now
-        )
+object UserConverter extends DTOConverter[User, UserDTO] {
+  override def fromDTO(dto: UserDTO): UIO[User] =
+    for {
+      now <- ZIO.succeed(Instant.now())
+    } yield User(
+      UUID.randomUUID(),
+      dto.fullName,
+      dto.email,
+      dto.password,
+      now,
+      now
+    )
 
-      override def toDTO(entity: User): UserDTO =
-        UserDTO(
-          fullName = entity.fullName,
-          email = entity.email,
-          password = entity.password
-        )
-    }
+  override def toDTO(entity: User): UserDTO =
+    UserDTO(entity.fullName, entity.email, entity.password)
 }
