@@ -10,15 +10,14 @@ object DatabaseMigration {
     ZIO.serviceWithZIO[DatabaseConfig] { dbConfig =>
       ZIO
         .attemptBlocking(
-          Flyway
-            .configure
-            .dataSource(dbConfig.url, dbConfig.username, dbConfig.password)
+          Flyway.configure
+            .dataSource(dbConfig.url, dbConfig.user, dbConfig.password)
             .schemas("public")
             .baselineOnMigrate(true)
             .load
             .migrate
         )
-        .tapError(err => ZIO.logError(s"Migration failure: ${err.getMessage}"))
+        .tapError(err => ZIO.logError(s"Migration error: ${err.getMessage}"))
         .unit
     }
 }

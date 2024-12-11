@@ -9,14 +9,14 @@ import javax.sql.DataSource
 final case class DatabaseConfig(
     driver: String,
     url: String,
-    username: String,
+    user: String,
     password: String,
-    maxConnections: Int
+    maxPoolSize: Int
 )
 
 object DatabaseConfig {
 
   val layer: ZLayer[Any, Throwable, DataSource] =
-    Quill.DataSource.fromPrefix("database")
+    Quill.DataSource.fromPrefix("db")
 
 }
