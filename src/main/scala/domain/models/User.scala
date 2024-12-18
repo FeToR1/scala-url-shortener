@@ -8,27 +8,25 @@ import java.time.Instant
 
 final case class User(
     userId: UUID,
-    fullName: String,
     email: String,
     password: String,
-    createdAt: Long,
-    updatedAt: Long
+    createdAt: Instant,
+    updatedAt: Instant
 ) extends BaseEntity
 
 final case class UserDTO(
-    fullName: String,
     email: String,
     password: String
 ) extends BaseDTO
 
 object UserConverter extends DTOConverter[User, UserDTO] {
   val layer: ULayer[DTOConverter[User, UserDTO]] = ZLayer.succeed(UserConverter)
+
   override def fromDTO(dto: UserDTO): UIO[User] =
     for {
-      now <- ZIO.succeed(Instant.now().toEpochMilli)
+      now <- ZIO.succeed(Instant.now())
     } yield User(
       userId = UUID.randomUUID(),
-      fullName = dto.fullName,
       email = dto.email,
       password = dto.password,
       createdAt = now,
@@ -36,5 +34,5 @@ object UserConverter extends DTOConverter[User, UserDTO] {
     )
 
   override def toDTO(entity: User): UserDTO =
-    UserDTO(entity.fullName, entity.email, entity.password)
+    UserDTO(entity.email, entity.password)
 }
