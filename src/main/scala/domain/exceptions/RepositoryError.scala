@@ -11,4 +11,3 @@ object RepositoryError {
   case class NotFoundError(message: String) extends RepositoryError
   case class DuplicateKeyError(message: String) extends RepositoryError
 }
-  
