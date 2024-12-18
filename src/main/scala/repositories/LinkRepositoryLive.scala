@@ -22,17 +22,19 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase]) extends CrudRepo
         case _ =>
           RepositoryError.DatabaseError("Error during link creation", Some(ex))
       }
+      ex.printStackTrace()
       println(error.message)
       error
     }
 
   def delete(id: UUID): Task[Option[Unit]] =
     run {
-      query[Link].filter(link => link.id == lift(id)).delete
+      query[Link].filter(link => link.linkId == lift(id)).delete
     }.map {
       case 0 => None
       case _ => Some(())
     }.mapError { ex =>
+      ex.printStackTrace()
       val error =
         RepositoryError.DatabaseError("Error during link deletion", Some(ex))
       println(error.message)
@@ -41,8 +43,9 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase]) extends CrudRepo
 
   def get(id: UUID): Task[Option[Link]] =
     run {
-      query[Link].filter(link => link.id == lift(id))
+      query[Link].filter(link => link.linkId == lift(id))
     }.map(_.headOption).mapError { ex =>
+      ex.printStackTrace()
       val error = RepositoryError.NotFoundError(s"Link with ID $id not found")
       println(error.message)
       error
@@ -50,6 +53,7 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase]) extends CrudRepo
 
   def getAll: Task[List[Link]] =
     run(query[Link]).mapError { ex =>
+      ex.printStackTrace()
       val error = RepositoryError.DatabaseError("Error while fetching all links", Some(ex))
       println(error.message)
       error
@@ -58,7 +62,7 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase]) extends CrudRepo
   def update(link: Link): Task[Option[Link]] =
     run {
       query[Link]
-        .filter(_.id == lift(link.id))
+        .filter(_.linkId == lift(link.linkId))
         .update(
           _.originalUrl -> lift(link.originalUrl),
           _.shortUrl -> lift(link.shortUrl),
@@ -67,6 +71,7 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase]) extends CrudRepo
         )
         .returningMany(identity)
     }.map(_.headOption).mapError { ex =>
+      ex.printStackTrace()
       val error =
         RepositoryError.DatabaseError("Error during link update", Some(ex))
       println(error.message)

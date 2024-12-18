@@ -24,6 +24,7 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
         case _ =>
           RepositoryError.DatabaseError("Error during user creation", Some(ex))
       }
+      ex.printStackTrace()
       println(error.message)
       error
     }
@@ -35,6 +36,7 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
       case 0 => None
       case _ => Some(())
     }.mapError { ex =>
+      ex.printStackTrace()
       val error =
         RepositoryError.DatabaseError("Error during user deletion", Some(ex))
       println(error.message)
@@ -45,6 +47,7 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
     run {
       query[User].filter(user => user.userId == lift(id))
     }.map(_.headOption).mapError { ex =>
+      ex.printStackTrace()
       val error = RepositoryError.NotFoundError(s"User with ID $id not found")
       println(error.message)
       error
@@ -56,6 +59,7 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
         "Error while fetching all users",
         Some(ex)
       )
+      ex.printStackTrace()
       println(error.message)
       error
     }
@@ -65,13 +69,13 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
       query[User]
         .filter(_.userId == lift(user.userId))
         .update(
-          _.fullName -> lift(user.fullName),
           _.email -> lift(user.email),
           _.password -> lift(user.password),
           _.updatedAt -> lift(user.updatedAt)
         )
         .returningMany(identity)
     }.map(_.headOption).mapError { ex =>
+      ex.printStackTrace()
       val error =
         RepositoryError.DatabaseError("Error during user update", Some(ex))
       println(error.message)
