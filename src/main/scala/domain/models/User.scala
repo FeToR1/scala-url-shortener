@@ -2,6 +2,7 @@ package domain.models
 
 import domain.traits.{BaseDTO, BaseEntity, DTOConverter}
 import zio.*
+import zio.json.{DeriveJsonDecoder, DeriveJsonEncoder, JsonDecoder, JsonEncoder}
 
 import java.util.UUID
 import java.time.Instant
@@ -18,6 +19,14 @@ final case class UserDTO(
     email: String,
     password: String
 ) extends BaseDTO
+
+object UserDTO {
+  implicit val UserDTODecoder: JsonDecoder[UserDTO] =
+    DeriveJsonDecoder.gen[UserDTO]
+  implicit val UserDTOEncoder: JsonEncoder[UserDTO] =
+    DeriveJsonEncoder.gen[UserDTO]
+  implicit val linkConverter: DTOConverter[User, UserDTO] = UserConverter
+}
 
 object UserConverter extends DTOConverter[User, UserDTO] {
   val layer: ULayer[DTOConverter[User, UserDTO]] = ZLayer.succeed(UserConverter)
