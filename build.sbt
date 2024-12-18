@@ -22,6 +22,8 @@ lazy val root = (project in file("."))
       "dev.zio" %% "zio-config-typesafe" % zioConfigVersion,
       "dev.zio" %% "zio-logging" % "2.3.0",
       "dev.zio" %% "zio-logging-slf4j" % "2.2.4",
+      // Logging Libraries
+      "ch.qos.logback" % "logback-classic" % "1.5.6",
       // Database Libraries
       "io.getquill" %% "quill-jdbc-zio" % quillVersion,
       "org.postgresql" % "postgresql" % postgresqlVersion,
