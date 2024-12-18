@@ -1,5 +1,6 @@
 package services
 
+import domain.exceptions.RepositoryError
 import domain.models.*
 import domain.traits.*
 import zio.*
@@ -11,14 +12,19 @@ final case class LinkServiceLive(
     converter: DTOConverter[Link, LinkDTO]
 ) extends GenericCrudService[Link, LinkDTO](repository, converter) {
 
-  def incrementClicks(id: UUID): Task[Option[LinkDTO]] = {
+  def incrementClicks(
+      id: UUID
+  ): Task[Either[RepositoryError, Option[LinkDTO]]] = {
     for {
-      maybeLink <- repository.get(id) // Task[Option[Link]]
-      updated <- maybeLink match {
-        case Some(link) =>
+      maybeLinkOrError <- repository.get(id)
+      updated <- maybeLinkOrError match {
+        case Right(Some(link)) =>
           val updatedLink = link.copy(clicksCount = link.clicksCount + 1)
-          repository.update(updatedLink).map(_.map(converter.toDTO))
-        case None => ZIO.succeed(None)
+          repository.update(updatedLink).map(_.map(_.map(converter.toDTO)))
+        case Right(None) =>
+          ZIO.succeed(Right(None)) 
+        case Left(error) =>
+          ZIO.succeed(Left(error))
       }
     } yield updated
   }
