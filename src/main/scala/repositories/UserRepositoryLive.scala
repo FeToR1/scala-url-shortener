@@ -1,5 +1,6 @@
 package repositories
 
+import domain.exceptions.RepositoryError
 import domain.models.*
 import domain.traits.CrudRepository
 import io.getquill.*
@@ -8,12 +9,11 @@ import zio.*
 
 import java.util.UUID
 
-import dev.zio.logging.{Logger, log}
-
-case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase]) {
+case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
+    extends CrudRepository[User] {
   import quill._
 
-  def create(user: User)(implicit logger: Logger[String]): Task[Option[User]] =
+  def create(user: User): Task[Option[User]] =
     run {
       query[User].insertValue(lift(user)).returning(identity)
     }.map(Some(_)).mapError { ex =>
@@ -24,11 +24,11 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase]) {
         case _ =>
           RepositoryError.DatabaseError("Error during user creation", Some(ex))
       }
-      logger.error(error.message)
+      println(error.message)
       error
     }
 
-  def delete(id: UUID)(implicit logger: Logger[String]): Task[Option[Unit]] =
+  def delete(id: UUID): Task[Option[Unit]] =
     run {
       query[User].filter(user => user.userId == lift(id)).delete
     }.map {
@@ -37,30 +37,30 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase]) {
     }.mapError { ex =>
       val error =
         RepositoryError.DatabaseError("Error during user deletion", Some(ex))
-      logger.error(error.message)
+      println(error.message)
       error
     }
 
-  def get(id: UUID)(implicit logger: Logger[String]): Task[Option[User]] =
+  def get(id: UUID): Task[Option[User]] =
     run {
       query[User].filter(user => user.userId == lift(id))
     }.map(_.headOption).mapError { ex =>
       val error = RepositoryError.NotFoundError(s"User with ID $id not found")
-      logger.error(error.message)
+      println(error.message)
       error
     }
 
-  def getAll(implicit logger: Logger[String]): Task[List[User]] =
+  def getAll: Task[List[User]] =
     run(query[User]).mapError { ex =>
       val error = RepositoryError.DatabaseError(
         "Error while fetching all users",
         Some(ex)
       )
-      logger.error(error.message)
+      println(error.message)
       error
     }
 
-  def update(user: User)(implicit logger: Logger[String]): Task[Option[User]] =
+  def update(user: User): Task[Option[User]] =
     run {
       query[User]
         .filter(_.userId == lift(user.userId))
@@ -74,7 +74,12 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase]) {
     }.map(_.headOption).mapError { ex =>
       val error =
         RepositoryError.DatabaseError("Error during user update", Some(ex))
-      logger.error(error.message)
+      println(error.message)
       error
     }
+}
+
+object UserRepositoryLive {
+  val layer: ZLayer[Quill.Postgres[SnakeCase], Nothing, CrudRepository[User]] =
+    ZLayer.fromFunction(UserRepositoryLive.apply)
 }
