@@ -6,42 +6,50 @@ import io.getquill.*
 import io.getquill.jdbczio.Quill
 import zio.*
 
-import java.sql.SQLException
 import java.util.UUID
 
 case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
-    extends CrudRepository[User] {
+  extends CrudRepository[User] {
   import quill._
 
-  override def create(user: User): Task[User] =
+  override def create(user: User): Task[Option[User]] =
     run {
       query[User].insertValue(lift(user)).returning(identity)
-    }.mapError { ex =>
+    }.map(Some(_)).mapError { ex =>
       println("Ошибка при выполнении запроса:")
       ex.printStackTrace()
       new Exception(s"Ошибка базы данных: ${ex.getMessage}", ex)
     }
 
-  override def delete(id: UUID): Task[Unit] =
+  override def delete(id: UUID): Task[Option[Unit]] =
     run {
       query[User].filter(user => user.userId == lift(id)).delete
-    }.flatMap {
-      case 0 => ZIO.fail(RuntimeException(s"User not found: $id"))
-      case _ => ZIO.unit
+    }.map {
+      case 0 => None
+      case _ => Some(())
+    }.mapError { ex =>
+      println("Ошибка при удалении пользователя:")
+      ex.printStackTrace()
+      new Exception(s"Ошибка базы данных: ${ex.getMessage}", ex)
     }
 
   override def get(id: UUID): Task[Option[User]] =
     run {
       query[User].filter(user => user.userId == lift(id))
-    }.flatMap {
-      case Nil    => ZIO.succeed(None)
-      case i :: _ => ZIO.succeed(Some(i))
+    }.map(_.headOption).mapError { ex =>
+      println("Ошибка при получении пользователя:")
+      ex.printStackTrace()
+      new Exception(s"Ошибка базы данных: ${ex.getMessage}", ex)
     }
 
   override def getAll: Task[List[User]] =
-    run(query[User])
+    run(query[User]).mapError { ex =>
+      println("Ошибка при получении всех пользователей:")
+      ex.printStackTrace()
+      new Exception(s"Ошибка базы данных: ${ex.getMessage}", ex)
+    }
 
-  override def update(user: User): Task[User] =
+  override def update(user: User): Task[Option[User]] =
     run {
       query[User]
         .filter(_.userId == lift(user.userId))
@@ -52,9 +60,10 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
           _.updatedAt -> lift(user.updatedAt)
         )
         .returningMany(identity)
-    }.flatMap {
-      case Nil    => ZIO.fail(RuntimeException(s"User not found: ${user.userId}"))
-      case i :: _ => ZIO.succeed(i)
+    }.map(_.headOption).mapError { ex =>
+      println("Ошибка при обновлении пользователя:")
+      ex.printStackTrace()
+      new Exception(s"Ошибка базы данных: ${ex.getMessage}", ex)
     }
 }
 

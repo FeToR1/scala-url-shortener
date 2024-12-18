@@ -6,21 +6,21 @@ import zio.*
 
 import java.util.UUID
 
-
 final case class UserServiceLive(
     repository: CrudRepository[User],
     converter: DTOConverter[User, UserDTO]
 ) extends GenericCrudService[User, UserDTO](repository, converter) {
 
-  def changePassword(id: UUID, newPassword: String): Task[UserDTO] = {
+  def changePassword(id: UUID, newPassword: String): Task[Option[UserDTO]] = {
     for {
       maybeUser <- repository.get(id)
-      user <- ZIO
-        .fromOption(maybeUser)
-        .orElseFail(new Exception("User not found"))
-      updatedUser = user.copy(password = newPassword)
-      _ <- repository.update(updatedUser)
-    } yield converter.toDTO(updatedUser)
+      updated <- maybeUser match {
+        case Some(user) =>
+          val updatedUser = user.copy(password = newPassword)
+          repository.update(updatedUser).map(_.map(converter.toDTO))
+        case None => ZIO.succeed(None)
+      }
+    } yield updated
   }
 }
 

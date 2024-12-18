@@ -23,27 +23,41 @@ final case class LinkApi(linkService: LinkServiceLive) {
             .mapError(_ => Response.status(Status.BadRequest))
           createdLink <- linkService
             .create(inputLinkDTO)
+            .flatMap {
+              case Some(linkDTO) => ZIO.succeed(Response.json(linkDTO.toJson))
+              case None =>
+                ZIO.succeed(Response.status(Status.InternalServerError))
+            }
             .mapError(_ => Response.status(Status.InternalServerError))
-        } yield Response.json(createdLink.toJson)
+        } yield createdLink
       },
       // DELETE /links/:id
       Method.DELETE / "links" / string("id") -> handler {
         (id: String, req: Request) =>
           linkService
             .delete(UUID.fromString(id))
-            .as(Response.text(s"Deleted: $id"))
+            .flatMap {
+              case Some(_) => ZIO.succeed(Response.text(s"Deleted: $id"))
+              case None =>
+                ZIO.succeed(
+                  Response.status(Status.NotFound)
+                ) // if the link wasn't found
+            }
             .catchAll { ex =>
               ZIO.succeed(Response.status(Status.InternalServerError))
             }
       },
       // GET /links/:id
-      Method.GET / "links" / string("id") -> handler {
+      Method.GET / "links" / string("short_link") -> handler {
         (id: String, req: Request) =>
           linkService
             .get(UUID.fromString(id))
             .flatMap {
               case Some(linkDTO) => ZIO.succeed(Response.json(linkDTO.toJson))
-              case None          => ZIO.succeed(Response.status(Status.BadRequest))
+              case None =>
+                ZIO.succeed(
+                  Response.status(Status.NotFound)
+                ) // if the link wasn't found
             }
             .catchAll { ex =>
               ZIO.succeed(Response.status(Status.InternalServerError))
@@ -69,15 +83,26 @@ final case class LinkApi(linkService: LinkServiceLive) {
               .mapError(_ => Response.status(Status.BadRequest))
             updatedLink <- linkService
               .update(linkDTO)
+              .flatMap {
+                case Some(updatedDTO) =>
+                  ZIO.succeed(Response.json(updatedDTO.toJson))
+                case None => ZIO.succeed(Response.status(Status.NotFound))
+              }
               .mapError(_ => Response.status(Status.InternalServerError))
-          } yield Response.json(updatedLink.toJson)
+          } yield updatedLink
       },
       // POST /links/:id/increment-clicks
       Method.POST / "links" / string("id") / "increment-clicks" -> handler {
         (id: String, req: Request) =>
           linkService
             .incrementClicks(UUID.fromString(id))
-            .map(linkDTO => Response.json(linkDTO.toJson))
+            .flatMap {
+              case Some(linkDTO) => ZIO.succeed(Response.json(linkDTO.toJson))
+              case None =>
+                ZIO.succeed(
+                  Response.status(Status.NotFound)
+                ) // if the link wasn't found
+            }
             .catchAll { ex =>
               ZIO.succeed(Response.status(Status.InternalServerError))
             }
@@ -92,8 +117,16 @@ final case class LinkApi(linkService: LinkServiceLive) {
                 val newLinkDTO = linkDTO.copy(shortUrl = "new-short-url")
                 linkService
                   .update(newLinkDTO)
-                  .map(updatedLink => Response.json(updatedLink.toJson))
-              case None => ZIO.succeed(Response.status(Status.BadRequest))
+                  .flatMap {
+                    case Some(updatedLink) =>
+                      ZIO.succeed(Response.json(updatedLink.toJson))
+                    case None =>
+                      ZIO.succeed(Response.status(Status.InternalServerError))
+                  }
+              case None =>
+                ZIO.succeed(
+                  Response.status(Status.NotFound)
+                ) // if the link wasn't found
             }
             .catchAll { ex =>
               ZIO.succeed(Response.status(Status.InternalServerError))

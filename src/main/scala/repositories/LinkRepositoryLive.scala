@@ -6,42 +6,50 @@ import io.getquill.*
 import io.getquill.jdbczio.Quill
 import zio.*
 
-import java.sql.SQLException
 import java.util.UUID
 
 case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
     extends CrudRepository[Link] {
   import quill._
 
-  override def create(link: Link): Task[Link] =
+  override def create(link: Link): Task[Option[Link]] =
     run {
       query[Link].insertValue(lift(link)).returning(identity)
-    }.mapError { ex =>
+    }.map(Some(_)).mapError { ex =>
       println("Ошибка при выполнении запроса:")
       ex.printStackTrace()
       new Exception(s"Ошибка базы данных: ${ex.getMessage}", ex)
     }
 
-  override def delete(id: UUID): Task[Unit] =
+  override def delete(id: UUID): Task[Option[Unit]] =
     run {
       query[Link].filter(link => link.id == lift(id)).delete
-    }.flatMap {
-      case 0 => ZIO.fail(RuntimeException(s"Link not found: $id"))
-      case _ => ZIO.unit
+    }.map {
+      case 0 => None
+      case _ => Some(())
+    }.mapError { ex =>
+      println("Ошибка при удалении:")
+      ex.printStackTrace()
+      new Exception(s"Ошибка базы данных: ${ex.getMessage}", ex)
     }
 
   override def get(id: UUID): Task[Option[Link]] =
     run {
       query[Link].filter(link => link.id == lift(id))
-    }.flatMap {
-      case Nil    => ZIO.succeed(None)
-      case i :: _ => ZIO.succeed(Some(i))
+    }.map(_.headOption).mapError { ex =>
+      println("Ошибка при получении записи:")
+      ex.printStackTrace()
+      new Exception(s"Ошибка базы данных: ${ex.getMessage}", ex)
     }
 
   override def getAll: Task[List[Link]] =
-    run(query[Link])
+    run(query[Link]).mapError { ex =>
+      println("Ошибка при получении всех записей:")
+      ex.printStackTrace()
+      new Exception(s"Ошибка базы данных: ${ex.getMessage}", ex)
+    }
 
-  override def update(link: Link): Task[Link] =
+  override def update(link: Link): Task[Option[Link]] =
     run {
       query[Link]
         .filter(_.id == lift(link.id))
@@ -52,9 +60,10 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
           _.updatedAt -> lift(link.updatedAt)
         )
         .returningMany(identity)
-    }.flatMap {
-      case Nil    => ZIO.fail(RuntimeException(s"Link not found: ${link.id}"))
-      case i :: _ => ZIO.succeed(i)
+    }.map(_.headOption).mapError { ex =>
+      println("Ошибка при обновлении записи:")
+      ex.printStackTrace()
+      new Exception(s"Ошибка базы данных: ${ex.getMessage}", ex)
     }
 }
 
