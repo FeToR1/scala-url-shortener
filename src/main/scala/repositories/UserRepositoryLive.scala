@@ -8,48 +8,59 @@ import zio.*
 
 import java.util.UUID
 
-case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
-  extends CrudRepository[User] {
+import dev.zio.logging.{Logger, log}
+
+case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase]) {
   import quill._
 
-  override def create(user: User): Task[Option[User]] =
+  def create(user: User)(implicit logger: Logger[String]): Task[Option[User]] =
     run {
       query[User].insertValue(lift(user)).returning(identity)
     }.map(Some(_)).mapError { ex =>
-      println("Ошибка при выполнении запроса:")
-      ex.printStackTrace()
-      new Exception(s"Ошибка базы данных: ${ex.getMessage}", ex)
+      val error = ex match {
+        case e: java.sql.SQLException
+            if e.getMessage.contains("duplicate key") =>
+          RepositoryError.DuplicateKeyError("Duplicate user found")
+        case _ =>
+          RepositoryError.DatabaseError("Error during user creation", Some(ex))
+      }
+      logger.error(error.message)
+      error
     }
 
-  override def delete(id: UUID): Task[Option[Unit]] =
+  def delete(id: UUID)(implicit logger: Logger[String]): Task[Option[Unit]] =
     run {
       query[User].filter(user => user.userId == lift(id)).delete
     }.map {
       case 0 => None
       case _ => Some(())
     }.mapError { ex =>
-      println("Ошибка при удалении пользователя:")
-      ex.printStackTrace()
-      new Exception(s"Ошибка базы данных: ${ex.getMessage}", ex)
+      val error =
+        RepositoryError.DatabaseError("Error during user deletion", Some(ex))
+      logger.error(error.message)
+      error
     }
 
-  override def get(id: UUID): Task[Option[User]] =
+  def get(id: UUID)(implicit logger: Logger[String]): Task[Option[User]] =
     run {
       query[User].filter(user => user.userId == lift(id))
     }.map(_.headOption).mapError { ex =>
-      println("Ошибка при получении пользователя:")
-      ex.printStackTrace()
-      new Exception(s"Ошибка базы данных: ${ex.getMessage}", ex)
+      val error = RepositoryError.NotFoundError(s"User with ID $id not found")
+      logger.error(error.message)
+      error
     }
 
-  override def getAll: Task[List[User]] =
+  def getAll(implicit logger: Logger[String]): Task[List[User]] =
     run(query[User]).mapError { ex =>
-      println("Ошибка при получении всех пользователей:")
-      ex.printStackTrace()
-      new Exception(s"Ошибка базы данных: ${ex.getMessage}", ex)
+      val error = RepositoryError.DatabaseError(
+        "Error while fetching all users",
+        Some(ex)
+      )
+      logger.error(error.message)
+      error
     }
 
-  override def update(user: User): Task[Option[User]] =
+  def update(user: User)(implicit logger: Logger[String]): Task[Option[User]] =
     run {
       query[User]
         .filter(_.userId == lift(user.userId))
@@ -61,13 +72,9 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
         )
         .returningMany(identity)
     }.map(_.headOption).mapError { ex =>
-      println("Ошибка при обновлении пользователя:")
-      ex.printStackTrace()
-      new Exception(s"Ошибка базы данных: ${ex.getMessage}", ex)
+      val error =
+        RepositoryError.DatabaseError("Error during user update", Some(ex))
+      logger.error(error.message)
+      error
     }
-}
-
-object UserRepositoryLive {
-  val layer: ZLayer[Quill.Postgres[SnakeCase], Nothing, CrudRepository[User]] =
-    ZLayer.fromFunction(UserRepositoryLive.apply)
 }

@@ -8,48 +8,59 @@ import zio.*
 
 import java.util.UUID
 
-case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
-    extends CrudRepository[Link] {
+import dev.zio.logging.{Logger, log}
+
+case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase]) {
   import quill._
 
-  override def create(link: Link): Task[Option[Link]] =
+  def create(link: Link)(implicit logger: Logger[String]): Task[Option[Link]] =
     run {
       query[Link].insertValue(lift(link)).returning(identity)
     }.map(Some(_)).mapError { ex =>
-      println("Ошибка при выполнении запроса:")
-      ex.printStackTrace()
-      new Exception(s"Ошибка базы данных: ${ex.getMessage}", ex)
+      val error = ex match {
+        case e: java.sql.SQLException
+            if e.getMessage.contains("duplicate key") =>
+          RepositoryError.DuplicateKeyError("Duplicate link found")
+        case _ =>
+          RepositoryError.DatabaseError("Error during link creation", Some(ex))
+      }
+      logger.error(error.message)
+      error
     }
 
-  override def delete(id: UUID): Task[Option[Unit]] =
+  def delete(id: UUID)(implicit logger: Logger[String]): Task[Option[Unit]] =
     run {
       query[Link].filter(link => link.id == lift(id)).delete
     }.map {
       case 0 => None
       case _ => Some(())
     }.mapError { ex =>
-      println("Ошибка при удалении:")
-      ex.printStackTrace()
-      new Exception(s"Ошибка базы данных: ${ex.getMessage}", ex)
+      val error =
+        RepositoryError.DatabaseError("Error during link deletion", Some(ex))
+      logger.error(error.message)
+      error
     }
 
-  override def get(id: UUID): Task[Option[Link]] =
+  def get(id: UUID)(implicit logger: Logger[String]): Task[Option[Link]] =
     run {
       query[Link].filter(link => link.id == lift(id))
     }.map(_.headOption).mapError { ex =>
-      println("Ошибка при получении записи:")
-      ex.printStackTrace()
-      new Exception(s"Ошибка базы данных: ${ex.getMessage}", ex)
+      val error = RepositoryError.NotFoundError(s"Link with ID $id not found")
+      logger.error(error.message)
+      error
     }
 
-  override def getAll: Task[List[Link]] =
+  def getAll(implicit logger: Logger[String]): Task[List[Link]] =
     run(query[Link]).mapError { ex =>
-      println("Ошибка при получении всех записей:")
-      ex.printStackTrace()
-      new Exception(s"Ошибка базы данных: ${ex.getMessage}", ex)
+      val error = RepositoryError.DatabaseError(
+        "Error while fetching all links",
+        Some(ex)
+      )
+      logger.error(error.message)
+      error
     }
 
-  override def update(link: Link): Task[Option[Link]] =
+  def update(link: Link)(implicit logger: Logger[String]): Task[Option[Link]] =
     run {
       query[Link]
         .filter(_.id == lift(link.id))
@@ -61,13 +72,9 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
         )
         .returningMany(identity)
     }.map(_.headOption).mapError { ex =>
-      println("Ошибка при обновлении записи:")
-      ex.printStackTrace()
-      new Exception(s"Ошибка базы данных: ${ex.getMessage}", ex)
+      val error =
+        RepositoryError.DatabaseError("Error during link update", Some(ex))
+      logger.error(error.message)
+      error
     }
-}
-
-object LinkRepositoryLive {
-  val layer: ZLayer[Quill.Postgres[SnakeCase], Nothing, CrudRepository[Link]] =
-    ZLayer.fromFunction(LinkRepositoryLive.apply)
 }
