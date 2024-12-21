@@ -11,24 +11,24 @@ class GenericCrudService[Entity <: BaseEntity, DTO <: BaseDTO](
     converter: DTOConverter[Entity, DTO]
 ) extends CrudService[Entity, DTO] {
 
-  override def create(dto: DTO): Task[Either[RepositoryError, Option[DTO]]] =
+  override def create(dto: DTO): Task[ Option[DTO]] =
     for {
       entity <- converter.fromDTO(dto)
       result <- repository.create(entity)
-    } yield result.map(_.map(converter.toDTO))
+    } yield result.map(converter.toDTO)
 
-  override def delete(id: UUID): Task[Either[RepositoryError, Option[Unit]]] =
+  override def delete(id: UUID): Task[ Option[Unit] ]=
     repository.delete(id)
 
-  override def get(id: UUID): Task[Either[RepositoryError, Option[DTO]]] =
-    repository.get(id).map(_.map(_.map(converter.toDTO)))
+  override def get(id: UUID): Task[ Option[DTO]] =
+    repository.get(id).map(_.map(converter.toDTO))
 
-  override def getAll: Task[Either[RepositoryError, List[DTO]]] =
-    repository.getAll.map(_.map(_.map(converter.toDTO)))
+  override def getAll: Task[ List[DTO]] =
+    repository.getAll.map(_.map(converter.toDTO))
 
-  override def update(dto: DTO): Task[Either[RepositoryError, Option[DTO]]] =
+  override def update(dto: DTO): Task[ Option[DTO]] =
     for {
       entity <- converter.fromDTO(dto)
       result <- repository.update(entity)
-    } yield result.map(_.map(converter.toDTO))
+    } yield result.map(converter.toDTO)
 }

@@ -24,8 +24,6 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
         case _ =>
           RepositoryError.DatabaseError("Error during user creation", Some(ex))
       }
-      ex.printStackTrace()
-      println(error.message)
       error
     }
 
@@ -36,32 +34,22 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
       case 0 => None
       case _ => Some(())
     }.mapError { ex =>
-      ex.printStackTrace()
-      val error =
-        RepositoryError.DatabaseError("Error during user deletion", Some(ex))
-      println(error.message)
-      error
+      RepositoryError.DatabaseError("Error during user deletion", Some(ex))
     }
 
   def get(id: UUID): Task[Option[User]] =
     run {
       query[User].filter(user => user.userId == lift(id))
     }.map(_.headOption).mapError { ex =>
-      ex.printStackTrace()
-      val error = RepositoryError.NotFoundError(s"User with ID $id not found")
-      println(error.message)
-      error
+      RepositoryError.NotFoundError(s"User with ID $id not found")
     }
 
   def getAll: Task[List[User]] =
     run(query[User]).mapError { ex =>
-      val error = RepositoryError.DatabaseError(
+      RepositoryError.DatabaseError(
         "Error while fetching all users",
         Some(ex)
       )
-      ex.printStackTrace()
-      println(error.message)
-      error
     }
 
   def update(user: User): Task[Option[User]] =
@@ -75,11 +63,7 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
         )
         .returningMany(identity)
     }.map(_.headOption).mapError { ex =>
-      ex.printStackTrace()
-      val error =
-        RepositoryError.DatabaseError("Error during user update", Some(ex))
-      println(error.message)
-      error
+      RepositoryError.DatabaseError("Error during user update", Some(ex))
     }
 }
 

@@ -9,24 +9,23 @@ import zio.*
 
 import java.util.UUID
 
-case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase]) extends CrudRepository[Link] {
+case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
+    extends CrudRepository[Link] {
   import quill._
 
   def create(link: Link): Task[Option[Link]] =
     run {
       query[Link].insertValue(lift(link)).returning(identity)
-    }.map(Some(_)).mapError { ex =>
-      val error = ex match {
-        case e: java.sql.SQLException if e.getMessage.contains("duplicate key") =>
+    }
+      .map(Some(_))
+      .mapError {
+        case e: java.sql.SQLException
+            if e.getMessage.contains("duplicate key") =>
           RepositoryError.DuplicateKeyError("Duplicate link found")
-        case _ =>
+        case ex =>
           RepositoryError.DatabaseError("Error during link creation", Some(ex))
       }
-      ex.printStackTrace()
-      println(error.message)
-      error
-    }
-
+    
   def delete(id: UUID): Task[Option[Unit]] =
     run {
       query[Link].filter(link => link.linkId == lift(id)).delete
@@ -34,29 +33,19 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase]) extends CrudRepo
       case 0 => None
       case _ => Some(())
     }.mapError { ex =>
-      ex.printStackTrace()
-      val error =
-        RepositoryError.DatabaseError("Error during link deletion", Some(ex))
-      println(error.message)
-      error
+      RepositoryError.DatabaseError("Error during link deletion", Some(ex))
     }
 
   def get(id: UUID): Task[Option[Link]] =
     run {
       query[Link].filter(link => link.linkId == lift(id))
     }.map(_.headOption).mapError { ex =>
-      ex.printStackTrace()
-      val error = RepositoryError.NotFoundError(s"Link with ID $id not found")
-      println(error.message)
-      error
+      RepositoryError.NotFoundError(s"Link with ID $id not found")
     }
 
   def getAll: Task[List[Link]] =
     run(query[Link]).mapError { ex =>
-      ex.printStackTrace()
-      val error = RepositoryError.DatabaseError("Error while fetching all links", Some(ex))
-      println(error.message)
-      error
+      RepositoryError.DatabaseError("Error while fetching all links", Some(ex))
     }
 
   def update(link: Link): Task[Option[Link]] =
@@ -71,14 +60,9 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase]) extends CrudRepo
         )
         .returningMany(identity)
     }.map(_.headOption).mapError { ex =>
-      ex.printStackTrace()
-      val error =
-        RepositoryError.DatabaseError("Error during link update", Some(ex))
-      println(error.message)
-      error
+      RepositoryError.DatabaseError("Error during link update", Some(ex))
     }
 }
-
 
 object LinkRepositoryLive {
   val layer: ZLayer[Quill.Postgres[SnakeCase], Nothing, CrudRepository[Link]] =
