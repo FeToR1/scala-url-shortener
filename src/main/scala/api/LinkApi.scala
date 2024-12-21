@@ -21,6 +21,15 @@ final case class LinkApi(linkService: LinkServiceLive) {
             .flatMap(linkService.create)
             .toJsonResponse
             .handleErrors
+        },
+      // DELETE /links
+      Method.DELETE / "links" ->
+        handler { (req: Request) =>
+          req
+            .parseRequest[UUID]
+            .flatMap(linkService.delete)
+            .toJsonResponse
+            .handleErrors
         }
     ) @@ requireContentType
 }

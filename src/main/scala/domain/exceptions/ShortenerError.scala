@@ -1,6 +1,6 @@
 package domain.exceptions
 
-import zio.json.{DeriveJsonEncoder, DeriveJsonDecoder, JsonEncoder, JsonDecoder}
+import zio.json.{DeriveJsonEncoder, JsonEncoder}
 
 sealed trait ShortenerError extends Throwable {
   def message: String
