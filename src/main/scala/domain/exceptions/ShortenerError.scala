@@ -32,3 +32,4 @@ object ApiError {
   given JsonEncoder[ApiError] = DeriveJsonEncoder.gen[ApiError]
 }
 
+case class UnknownError(message: String) extends ShortenerError

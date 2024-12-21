@@ -1,15 +1,10 @@
 package api
 
 import domain.exceptions.ApiError.{JsonDecodingError, RequestError}
-import domain.exceptions.{ApiError, RepositoryError, ShortenerError}
-import domain.traits.BaseDTO
-import zio.http.codec.PathCodec
-import zio.{IO, NonEmptyChunk, URIO, ZIO}
+import domain.exceptions.{ApiError, RepositoryError, ShortenerError, UnknownError}
+import zio.{IO, URIO, ZIO}
 import zio.http.{HandlerAspect, Header, MediaType, Request, Response}
-import zio.json.{JsonDecoder, JsonEncoder}
 import zio.json.*
-
-import java.util.UUID
 
 
 extension(request: Request)
@@ -36,9 +31,9 @@ extension[R] (
     }
     .tapError {
       case err: (RepositoryError.NotFoundError | RepositoryError.DuplicateKeyError) =>
-        ZIO.logDebug(err.message)  
+        ZIO.logDebug(err.message)
       case err: ShortenerError =>
-        ZIO.logError(err.message) 
+        ZIO.logError(s"${err.message}\n${err.getStackTrace.mkString("\n")}")
     }
     .catchAll {
       case err: RepositoryError.DuplicateKeyError =>
