@@ -33,7 +33,8 @@ extension[R] (
       case err: (RepositoryError.NotFoundError | RepositoryError.DuplicateKeyError) =>
         ZIO.logDebug(err.message)
       case err: ShortenerError =>
-        ZIO.logError(s"${err.message}\n${err.getStackTrace.mkString("\n")}")
+        ZIO.logError(err.message)
+        ZIO.logError(err.getStackTrace.mkString("\n"))
     }
     .catchAll {
       case err: RepositoryError.DuplicateKeyError =>
