@@ -16,6 +16,7 @@ final case class User(
 ) extends BaseEntity
 
 final case class UserDTO(
+    userId: UUID,
     email: String,
     password: String
 ) extends BaseDTO
@@ -43,5 +44,5 @@ object UserConverter extends DTOConverter[User, UserDTO] {
     )
 
   override def toDTO(entity: User): UserDTO =
-    UserDTO(entity.email, entity.password)
+    UserDTO(entity.userId, entity.email, entity.password)
 }

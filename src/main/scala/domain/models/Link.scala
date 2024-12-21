@@ -18,6 +18,7 @@ final case class Link(
 ) extends BaseEntity
 
 final case class LinkDTO(
+    linkId: UUID,
     userId: UUID,
     originalUrl: String,
     shortUrl: String
@@ -48,5 +49,5 @@ object LinkConverter extends DTOConverter[Link, LinkDTO] {
     )
 
   override def toDTO(entity: Link): LinkDTO =
-    LinkDTO(entity.userId, entity.originalUrl, entity.shortUrl)
+    LinkDTO(entity.linkId, entity.userId, entity.originalUrl, entity.shortUrl)
 }
