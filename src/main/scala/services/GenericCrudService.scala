@@ -11,22 +11,22 @@ class GenericCrudService[Entity <: BaseEntity, DTO <: BaseDTO](
     converter: DTOConverter[Entity, DTO]
 ) extends CrudService[Entity, DTO] {
 
-  override def create(dto: DTO): Task[ Option[DTO]] =
+  override def create(dto: DTO): Task[Option[DTO]] =
     for {
       entity <- converter.fromDTO(dto)
       result <- repository.create(entity)
     } yield result.map(converter.toDTO)
 
-  override def delete(id: UUID): Task[ Option[Unit] ]=
+  override def delete(id: UUID): Task[Option[Boolean]] =
     repository.delete(id)
 
-  override def get(id: UUID): Task[ Option[DTO]] =
+  override def get(id: UUID): Task[Option[DTO]] =
     repository.get(id).map(_.map(converter.toDTO))
 
-  override def getAll: Task[ List[DTO]] =
+  override def getAll: Task[List[DTO]] =
     repository.getAll.map(_.map(converter.toDTO))
 
-  override def update(dto: DTO): Task[ Option[DTO]] =
+  override def update(dto: DTO): Task[Option[DTO]] =
     for {
       entity <- converter.fromDTO(dto)
       result <- repository.update(entity)
