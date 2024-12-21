@@ -25,13 +25,13 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
         case ex =>
           RepositoryError.DatabaseError("Error during link creation", Some(ex))
       }
-    
-  def delete(id: UUID): Task[Option[Unit]] =
+
+  def delete(id: UUID): Task[Option[Boolean]] =
     run {
       query[Link].filter(link => link.linkId == lift(id)).delete
     }.map {
-      case 0 => None
-      case _ => Some(())
+      case 0 => Some(false)
+      case _ => Some(true)
     }.mapError { ex =>
       RepositoryError.DatabaseError("Error during link deletion", Some(ex))
     }

@@ -27,12 +27,12 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
       error
     }
 
-  def delete(id: UUID): Task[Option[Unit]] =
+  def delete(id: UUID): Task[Option[Boolean]] =
     run {
       query[User].filter(user => user.userId == lift(id)).delete
     }.map {
-      case 0 => None
-      case _ => Some(())
+      case 0 => Some(false)
+      case _ => Some(true)
     }.mapError { ex =>
       RepositoryError.DatabaseError("Error during user deletion", Some(ex))
     }
