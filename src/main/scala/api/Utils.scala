@@ -30,7 +30,7 @@ extension[R] (
       case e: Throwable => UnknownError(s"Unexpected error: ${e.getMessage}")
     }
     .tapError {
-      case err: (RepositoryError.NotFoundError | RepositoryError.DuplicateKeyError) =>
+      case err: (RepositoryError.NotFoundError | RepositoryError.DuplicateKeyError | ApiError) =>
         ZIO.logDebug(err.message)
       case err: ShortenerError =>
         ZIO.logError(err.message)
@@ -43,8 +43,10 @@ extension[R] (
         ZIO.succeed(ErrorResponse.notFound)
       case err: RepositoryError.DatabaseError =>
         ZIO.succeed(ErrorResponse.internalServerError)
-      case err: RepositoryError.ValidationError =>
+      case err: (RepositoryError.ValidationError | ApiError.RequestError | ApiError.JsonDecodingError) =>
         ZIO.succeed(ErrorResponse.badRequest)
+      case err: ApiError.UnauthorizedError =>
+        ZIO.succeed(ErrorResponse.unauthorized)
       case err =>
         ZIO.succeed(ErrorResponse.internalServerError)
     }
