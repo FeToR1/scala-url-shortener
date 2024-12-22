@@ -3,6 +3,7 @@ package services
 import configuration.AuthConfig
 import domain.crypto.PasswordEncoder
 import domain.exceptions.ApiError.UnauthorizedError
+import domain.exceptions.RepositoryError.*
 import domain.models.input.*
 import domain.models.output.TokenDTO
 import services.UserServiceLive
@@ -19,7 +20,7 @@ final case class AuthServiceLive(
   ): Task[TokenDTO] = {
     for {
       userOption <- userService.getByEmail(loginDTO.email)
-      _ <- ZIO.fail(UnauthorizedError("User not found")) when userOption.isEmpty
+      _ <- ZIO.fail(NotFoundError("User not found")) when userOption.isEmpty
       user = userOption.get
 
       _ <- ZIO.fail(
@@ -36,7 +37,7 @@ final case class AuthServiceLive(
     for {
       userOption <- userService.getByEmail(registerDTO.email)
       _ <- ZIO.fail(
-        UnauthorizedError("User already exists")
+        DuplicateKeyError("User already exists")
       ) when userOption.isDefined
 
       hashedPassword = passwordEncoder.encode(registerDTO.password)
@@ -44,7 +45,7 @@ final case class AuthServiceLive(
 
       createdUser <- userService.create(newUser)
       _ <- ZIO.fail(
-        UnauthorizedError("Failed to create user")
+        DatabaseError("Failed to create user")
       ) when createdUser.isEmpty
 
       token <- jwtService.generateToken(createdUser.get.userId)
