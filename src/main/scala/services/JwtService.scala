@@ -28,14 +28,17 @@ case class JwtService() {
   private def jwtDecode(token: String, secretKey: String): Try[JwtClaim] =
     Jwt.decode(token, secretKey, Seq(JwtAlgorithm.HS512))
 
-  def isTokenExpired(token: String, secretKey: String): Boolean = {
-    jwtDecode(token, secretKey).toOption
-      .flatMap { claim =>
-        claim.expiration
-          .map(expirationTime => expirationTime < clock.millis())
-          .orElse(Some(true))
-      }
-      .getOrElse(true)
+  def isTokenExpired(token: String): ZIO[AuthConfig, Throwable, Boolean] = {
+    for {
+      authConfig <- ZIO.service[AuthConfig]
+      isExpired = jwtDecode(token, authConfig.secretKey).toOption
+        .flatMap { claim =>
+          claim.expiration
+            .map(expirationTime => expirationTime < clock.millis())
+            .orElse(Some(true))
+        }
+        .getOrElse(true)
+    } yield isExpired
   }
 
   def generateToken(userId: UUID): ZIO[AuthConfig, Throwable, String] = {
