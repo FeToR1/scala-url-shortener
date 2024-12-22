@@ -33,7 +33,7 @@ final case class LinkServiceLive(
 }
 
 object LinkServiceLive {
-  val layer = ZLayer.fromFunction((repository: LinkRepository) =>
+  val layer: ZLayer[LinkRepository, Nothing, LinkServiceLive] = ZLayer.fromFunction((repository: LinkRepository) =>
     LinkServiceLive(repository, LinkConverter)
   )
 }

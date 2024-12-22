@@ -9,7 +9,6 @@ import zio.*
 
 import java.util.UUID
 
-
 case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
     extends UserRepository {
   import quill.*
@@ -41,16 +40,20 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
   def get(id: UUID): Task[Option[User]] =
     run {
       query[User].filter(user => user.userId == lift(id))
-    }.map(_.headOption).mapError { ex =>
-      NotFoundError(s"User with ID $id not found")
     }
+      .map(_.headOption)
+      .mapError { ex =>
+        DatabaseError("Error during user retrieval", Some(ex))
+      }
 
   def getByEmail(email: String): Task[Option[User]] =
     run {
       query[User].filter(user => user.email == lift(email))
-    }.map(_.headOption).mapError { ex =>
-      NotFoundError(s"User with email $email not found")
     }
+      .map(_.headOption)
+      .mapError { ex =>
+        DatabaseError("Error during user retrieval", Some(ex))
+      }
 
   def getAll: Task[List[User]] =
     run(query[User]).mapError { ex =>

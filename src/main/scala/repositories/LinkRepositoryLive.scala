@@ -39,9 +39,13 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
   def get(id: UUID): Task[Option[Link]] =
     run {
       query[Link].filter(link => link.linkId == lift(id))
-    }.map(_.headOption).mapError { ex =>
-      NotFoundError(s"Link with ID $id not found")
-    }
+    }.map(_.headOption)
+      .mapError { ex =>
+        DatabaseError(
+          "Error during link retrieval",
+          Some(ex)
+        )
+      }
 
   def getAll: Task[List[Link]] =
     run(query[Link]).mapError { ex =>
