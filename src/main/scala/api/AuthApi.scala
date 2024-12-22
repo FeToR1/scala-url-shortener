@@ -2,12 +2,9 @@ package api
 
 import domain.models.*
 import domain.models.input.{LoginDTO, RegisterDTO}
-import services.{AuthServiceLive, LinkServiceLive}
+import services.AuthServiceLive
 import zio.*
 import zio.http.*
-import zio.json.*
-
-import java.util.UUID
 
 final case class AuthApi(authService: AuthServiceLive) {
 

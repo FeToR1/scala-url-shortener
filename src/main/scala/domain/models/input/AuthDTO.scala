@@ -2,7 +2,7 @@ package domain.models.input
 
 import domain.models.UserDTO
 import domain.traits.BaseDTO
-import zio.json.{DeriveJsonDecoder, DeriveJsonEncoder, JsonDecoder, JsonEncoder}
+import zio.json.{DeriveJsonDecoder, JsonDecoder}
 
 import java.util.UUID
 

@@ -3,7 +3,6 @@ package configuration
 import org.flywaydb.core.Flyway
 import zio.*
 
-import javax.sql.DataSource
 
 object DatabaseMigration {
   def run: RIO[DatabaseConfig, Unit] =

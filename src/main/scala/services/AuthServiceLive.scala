@@ -6,7 +6,6 @@ import domain.exceptions.ApiError.UnauthorizedError
 import domain.exceptions.RepositoryError.*
 import domain.models.input.*
 import domain.models.output.TokenDTO
-import services.UserServiceLive
 import zio.{Task, ZIO, ZLayer}
 
 final case class AuthServiceLive(
