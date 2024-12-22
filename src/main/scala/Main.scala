@@ -10,12 +10,13 @@ import io.getquill.*
 import io.getquill.jdbczio.Quill
 
 object Main extends ZIOAppDefault {
+
   private val server =
     for {
       linkApi <- ZIO.service[LinkApi]
       authApi <- ZIO.service[AuthApi]
-      _ <- Server.serve(linkApi.routes)
-      _ <- Server.serve(authApi.routes)
+      allRoutes = linkApi.routes ++ authApi.routes
+      _ <- Server.serve(allRoutes)
     } yield ()
 
   def run: ZIO[Any, Throwable, Unit] =
@@ -37,7 +38,7 @@ object Main extends ZIOAppDefault {
         JwtServiceLive.layer,
         AuthServiceLive.layer,
         // API Layers
-        LinkApi.layer,
-        AuthApi.layer
+        AuthApi.layer,
+        LinkApi.layer
       )
 }
