@@ -1,18 +1,18 @@
 package configuration
 
-import zio.*
-import zio.config.*
-import zio.config.magnolia.*
-import zio.config.typesafe.*
+import com.typesafe.config.{Config, ConfigFactory}
+import zio.{Layer, ZLayer}
 
 final case class AuthConfig(secretKey: String, expiration: Long)
 
 object AuthConfig {
-  val layer: TaskLayer[AuthConfig] =
-    ZLayer(
-      TypesafeConfigProvider
-        .fromResourcePath()
-        .kebabCase
-        .load(deriveConfig[AuthConfig])
-    ).mapError(e => new RuntimeException(e.prettyPrint()))
+  def load(config: Config = ConfigFactory.load()): AuthConfig = {
+    val authConfig = config.getConfig("auth")
+    val secretKey = authConfig.getString("secretKey")
+    val expiration = authConfig.getLong("expiration")
+
+    AuthConfig(secretKey, expiration)
+  }
+
+  val layer: Layer[Nothing, AuthConfig] = ZLayer.succeed(load())
 }
