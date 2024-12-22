@@ -28,6 +28,11 @@ lazy val root = (project in file("."))
       "io.getquill" %% "quill-jdbc-zio" % quillVersion,
       "org.postgresql" % "postgresql" % postgresqlVersion,
       "org.flywaydb" % "flyway-core" % flywayVersion,
-      "org.flywaydb" % "flyway-database-postgresql" % flywayVersion
+      "org.flywaydb" % "flyway-database-postgresql" % flywayVersion,
+
+      // jwt
+      "com.github.jwt-scala" %% "jwt-core" % "10.0.1",
+      // crypto
+      "org.mindrot" % "jbcrypt" % "0.4"
     )
   )
