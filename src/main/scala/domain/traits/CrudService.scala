@@ -2,7 +2,6 @@ package domain.traits
 
 import zio._
 import java.util.UUID
-import domain.exceptions.RepositoryError
 
 trait CrudService[Entity <: BaseEntity, DTO <: BaseDTO] {
   def create(dto: DTO): Task[Option[DTO]]

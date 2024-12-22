@@ -1,6 +1,5 @@
 package domain.traits
 
-import domain.exceptions.RepositoryError
 import zio.*
 
 import java.util.UUID

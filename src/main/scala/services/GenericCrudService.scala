@@ -1,6 +1,5 @@
 package services
 
-import domain.exceptions.RepositoryError
 import domain.traits.*
 import zio.*
 

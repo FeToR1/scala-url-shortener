@@ -1,6 +1,5 @@
 package api
 
-import domain.exceptions.RepositoryError
 import domain.models.*
 import services.LinkServiceLive
 import zio.*

@@ -1,7 +1,5 @@
 package configuration
 
-import configuration.DatabaseConfig
-import io.getquill.*
 import zio.*
 import zio.config.*
 import zio.config.magnolia.*
