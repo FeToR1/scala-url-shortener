@@ -1,17 +1,22 @@
 package services
 
+import configuration.AuthConfig
 import domain.crypto.PasswordEncoder
 import domain.exceptions.ApiError.UnauthorizedError
+import domain.models.input.*
+import domain.models.output.TokenDTO
 import services.UserServiceLive
 import zio.{Task, ZIO, ZLayer}
 
-final case class AuthService(
-    jwtService: JwtService,
+final case class AuthServiceLive(
+    jwtService: JwtServiceLive,
     userService: UserServiceLive,
     passwordEncoder: PasswordEncoder
 ) {
 
-  def login(loginDTO: LoginDTO): Task[TokenDTO] = {
+  def login(
+      loginDTO: LoginDTO
+  ): ZIO[AuthConfig, Throwable, TokenDTO] = {
     for {
       userOption <- userService.getByEmail(loginDTO.email)
       _ <- ZIO.fail(UnauthorizedError("User not found")) when userOption.isEmpty
@@ -25,7 +30,9 @@ final case class AuthService(
     } yield TokenDTO(token)
   }
 
-  def register(registerDTO: RegisterDTO): Task[TokenDTO] = {
+  def register(
+      registerDTO: RegisterDTO
+  ): ZIO[AuthConfig, Throwable, TokenDTO] = {
     for {
       userOption <- userService.getByEmail(registerDTO.email)
       _ <- ZIO.fail(
@@ -33,7 +40,7 @@ final case class AuthService(
       ) when userOption.isDefined
 
       hashedPassword = passwordEncoder.encode(registerDTO.password)
-      newUser = registerDTO.toUser.copy(password = hashedPassword)
+      newUser = registerDTO.toUserDTO.copy(password = hashedPassword)
 
       createdUser <- userService.create(newUser)
       _ <- ZIO.fail(
@@ -45,18 +52,19 @@ final case class AuthService(
   }
 }
 
-object AuthService {
+object AuthServiceLive {
   def layer: ZLayer[
-    JwtService & UserServiceLive & PasswordEncoder,
+    JwtServiceLive & UserServiceLive & PasswordEncoder & AuthConfig,
     Nothing,
-    AuthService
+    AuthServiceLive
   ] =
     ZLayer.fromFunction {
       (
-          jwtService: JwtService,
+          jwtService: JwtServiceLive,
           userService: UserServiceLive,
-          passwordEncoder: PasswordEncoder
+          passwordEncoder: PasswordEncoder,
+          authConfig: AuthConfig
       ) =>
-        AuthService(jwtService, userService, passwordEncoder)
+        AuthServiceLive(jwtService, userService, passwordEncoder)
     }
 }

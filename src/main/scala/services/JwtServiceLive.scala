@@ -10,7 +10,7 @@ import java.time.Clock
 import java.util.UUID
 import scala.util.Try
 
-case class JwtService() {
+final case class JwtServiceLive() {
 
   implicit val clock: Clock = Clock.systemUTC
 
@@ -29,16 +29,14 @@ case class JwtService() {
     Jwt.decode(token, secretKey, Seq(JwtAlgorithm.HS512))
 
   def isTokenExpired(token: String): ZIO[AuthConfig, Throwable, Boolean] = {
-    for {
-      authConfig <- ZIO.service[AuthConfig]
-      isExpired = jwtDecode(token, authConfig.secretKey).toOption
-        .flatMap { claim =>
-          claim.expiration
-            .map(expirationTime => expirationTime < clock.millis())
-            .orElse(Some(true))
+    ZIO.service[AuthConfig].flatMap { authConfig =>
+      ZIO
+        .fromTry(jwtDecode(token, authConfig.secretKey))
+        .map { claim =>
+          claim.expiration.exists(_ < clock.millis())
         }
-        .getOrElse(true)
-    } yield isExpired
+        .catchAll(_ => ZIO.succeed(true))
+    }
   }
 
   def generateToken(userId: UUID): ZIO[AuthConfig, Throwable, String] = {
