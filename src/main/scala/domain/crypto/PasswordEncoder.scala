@@ -5,9 +5,10 @@ import org.mindrot.jbcrypt.BCrypt
 trait PasswordEncoder {
   def encode(password: String): String
   def matches(rawPassword: String, encodedPassword: String): Boolean
+
 }
 
-class BCryptPasswordEncoder extends PasswordEncoder {
+private final case class BCryptPasswordEncoder() extends PasswordEncoder {
   def encode(password: String): String = {
     BCrypt.hashpw(password, BCrypt.gensalt())
   }
@@ -15,4 +16,9 @@ class BCryptPasswordEncoder extends PasswordEncoder {
   def matches(rawPassword: String, encodedPassword: String): Boolean = {
     BCrypt.checkpw(rawPassword, encodedPassword)
   }
+}
+
+object BCryptPasswordEncoder {
+  val layer: zio.RLayer[Any, PasswordEncoder] =
+    zio.ZLayer.succeed(BCryptPasswordEncoder())
 }
