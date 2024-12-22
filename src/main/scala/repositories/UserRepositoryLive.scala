@@ -1,6 +1,6 @@
 package repositories
 
-import domain.exceptions.RepositoryError
+import domain.exceptions.RepositoryError.*
 import domain.models.*
 import domain.traits.CrudRepository
 import io.getquill.*
@@ -20,9 +20,9 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
       val error = ex match {
         case e: java.sql.SQLException
             if e.getMessage.contains("duplicate key") =>
-          RepositoryError.DuplicateKeyError("Duplicate user found")
+          DuplicateKeyError("Duplicate user found")
         case _ =>
-          RepositoryError.DatabaseError("Error during user creation", Some(ex))
+          DatabaseError("Error during user creation", Some(ex))
       }
       error
     }
@@ -34,26 +34,26 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
       case 0 => Some(false)
       case _ => Some(true)
     }.mapError { ex =>
-      RepositoryError.DatabaseError("Error during user deletion", Some(ex))
+      DatabaseError("Error during user deletion", Some(ex))
     }
 
   def get(id: UUID): Task[Option[User]] =
     run {
       query[User].filter(user => user.userId == lift(id))
     }.map(_.headOption).mapError { ex =>
-      RepositoryError.NotFoundError(s"User with ID $id not found")
+      NotFoundError(s"User with ID $id not found")
     }
     
   def getByEmail(email: String): Task[Option[User]] =
     run {
       query[User].filter(user => user.email == lift(email))
     }.map(_.headOption).mapError { ex =>
-      RepositoryError.NotFoundError(s"User with email $email not found")
+      NotFoundError(s"User with email $email not found")
     }
 
   def getAll: Task[List[User]] =
     run(query[User]).mapError { ex =>
-      RepositoryError.DatabaseError(
+      DatabaseError(
         "Error while fetching all users",
         Some(ex)
       )
@@ -70,7 +70,7 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
         )
         .returningMany(identity)
     }.map(_.headOption).mapError { ex =>
-      RepositoryError.DatabaseError("Error during user update", Some(ex))
+      DatabaseError("Error during user update", Some(ex))
     }
 }
 
