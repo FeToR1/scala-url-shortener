@@ -16,7 +16,7 @@ final case class AuthServiceLive(
 
   def login(
       loginDTO: LoginDTO
-  ): ZIO[AuthConfig, Throwable, TokenDTO] = {
+  ): Task[TokenDTO] = {
     for {
       userOption <- userService.getByEmail(loginDTO.email)
       _ <- ZIO.fail(UnauthorizedError("User not found")) when userOption.isEmpty
@@ -32,7 +32,7 @@ final case class AuthServiceLive(
 
   def register(
       registerDTO: RegisterDTO
-  ): ZIO[AuthConfig, Throwable, TokenDTO] = {
+  ): Task[TokenDTO] = {
     for {
       userOption <- userService.getByEmail(registerDTO.email)
       _ <- ZIO.fail(
