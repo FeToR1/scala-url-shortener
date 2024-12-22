@@ -1,6 +1,6 @@
 import api.*
 import configuration.*
-import domain.models.*
+import domain.crypto.BCryptPasswordEncoder
 import domain.traits.*
 import services.*
 import repositories.*
@@ -13,7 +13,9 @@ object Main extends ZIOAppDefault {
   private val server =
     for {
       linkApi <- ZIO.service[LinkApi]
+      authApi <- ZIO.service[AuthApi]
       _ <- Server.serve(linkApi.routes)
+      _ <- Server.serve(authApi.routes)
     } yield ()
 
   def run: ZIO[Any, Throwable, Unit] =
@@ -22,15 +24,20 @@ object Main extends ZIOAppDefault {
         Server.default,
         // Configuration
         ApplicationConfig.layer,
+        AuthConfig.layer,
         Quill.Postgres.fromNamingStrategy(SnakeCase),
         Quill.DataSource.fromPrefix("dbConf"),
         // Repositories Layers
         LinkRepositoryLive.layer,
-        // Converter Layers
-        LinkConverter.layer,
+        UserRepositoryLive.layer,
         // Services Layers
         LinkServiceLive.layer,
+        UserServiceLive.layer,
+        BCryptPasswordEncoder.layer,
+        JwtServiceLive.layer,
+        AuthServiceLive.layer,
         // API Layers
-        LinkApi.layer
+        LinkApi.layer,
+        AuthApi.layer
       )
 }
