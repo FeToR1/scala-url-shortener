@@ -2,16 +2,17 @@ package repositories
 
 import domain.exceptions.RepositoryError.*
 import domain.models.*
-import domain.traits.CrudRepository
+import domain.traits.UserRepository
 import io.getquill.*
 import io.getquill.jdbczio.Quill
 import zio.*
 
 import java.util.UUID
 
+
 case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
-    extends CrudRepository[User] {
-  import quill._
+    extends UserRepository {
+  import quill.*
 
   def create(user: User): Task[Option[User]] =
     run {
@@ -43,7 +44,7 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
     }.map(_.headOption).mapError { ex =>
       NotFoundError(s"User with ID $id not found")
     }
-    
+
   def getByEmail(email: String): Task[Option[User]] =
     run {
       query[User].filter(user => user.email == lift(email))
@@ -75,6 +76,6 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
 }
 
 object UserRepositoryLive {
-  val layer: ZLayer[Quill.Postgres[SnakeCase], Nothing, CrudRepository[User]] =
+  val layer: ZLayer[Quill.Postgres[SnakeCase], Nothing, UserRepository] =
     ZLayer.fromFunction(UserRepositoryLive.apply)
 }

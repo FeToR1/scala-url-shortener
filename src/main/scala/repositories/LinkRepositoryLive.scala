@@ -2,7 +2,7 @@ package repositories
 
 import domain.exceptions.RepositoryError.*
 import domain.models.*
-import domain.traits.CrudRepository
+import domain.traits.LinkRepository
 import io.getquill.*
 import io.getquill.jdbczio.Quill
 import zio.*
@@ -10,7 +10,7 @@ import zio.*
 import java.util.UUID
 
 case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
-    extends CrudRepository[Link] {
+    extends LinkRepository {
   import quill._
 
   def create(link: Link): Task[Option[Link]] =
@@ -65,6 +65,6 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
 }
 
 object LinkRepositoryLive {
-  val layer: ZLayer[Quill.Postgres[SnakeCase], Nothing, CrudRepository[Link]] =
+  val layer: ZLayer[Quill.Postgres[SnakeCase], Nothing, LinkRepository] =
     ZLayer.fromFunction(LinkRepositoryLive.apply)
 }
