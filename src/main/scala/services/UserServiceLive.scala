@@ -1,22 +1,21 @@
 package services
 
-import domain.exceptions.RepositoryError
 import domain.models.*
 import domain.traits.*
+import repositories.UserRepositoryLive
 import zio.*
 
-import java.util.UUID
-
 final case class UserServiceLive(
-    repository: CrudRepository[User],
+    repository: UserRepositoryLive,
     converter: DTOConverter[User, UserDTO]
 ) extends GenericCrudService[User, UserDTO](repository, converter) {
-  
+  def getByEmail(email: String): Task[Option[User]] =
+    repository.getByEmail(email)
 }
 
 object UserServiceLive {
   def layer: ZLayer[
-    CrudRepository[User] & DTOConverter[User, UserDTO],
+    UserRepositoryLive & DTOConverter[User, UserDTO],
     Throwable,
     CrudService[User, UserDTO]
   ] =

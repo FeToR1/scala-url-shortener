@@ -43,6 +43,13 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
     }.map(_.headOption).mapError { ex =>
       RepositoryError.NotFoundError(s"User with ID $id not found")
     }
+    
+  def getByEmail(email: String): Task[Option[User]] =
+    run {
+      query[User].filter(user => user.email == lift(email))
+    }.map(_.headOption).mapError { ex =>
+      RepositoryError.NotFoundError(s"User with email $email not found")
+    }
 
   def getAll: Task[List[User]] =
     run(query[User]).mapError { ex =>
