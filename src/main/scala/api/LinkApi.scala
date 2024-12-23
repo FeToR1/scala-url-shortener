@@ -29,8 +29,8 @@ final case class LinkApi(linkService: LinkServiceLive) {
             .flatMap(linkService.delete)
             .toJsonResponse
             .handleErrors
-        }
-    ) @@ requireContentType
+        },
+    ) @@ requireContentType // @@ bearerAuthWithContext
 }
 
 object LinkApi {
