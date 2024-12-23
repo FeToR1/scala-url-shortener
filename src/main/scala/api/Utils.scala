@@ -1,6 +1,7 @@
 package api
 
 import domain.exceptions.ApiError.{JsonDecodingError, RequestError}
+import domain.exceptions.RepositoryError.DatabaseError
 import domain.exceptions.{ApiError, RepositoryError, ShortenerError, UnknownError}
 import zio.{IO, URIO, ZIO}
 import zio.http.{HandlerAspect, Header, MediaType, Request, Response}
@@ -32,6 +33,8 @@ extension[R] (
     .tapError {
       case err: (RepositoryError.NotFoundError | RepositoryError.DuplicateKeyError | ApiError) =>
         ZIO.logDebug(err.message)
+      case err: DatabaseError =>
+        ZIO.logError(err.cause.map(_.getMessage).getOrElse(""))
       case err: ShortenerError =>
         ZIO.logError(err.message)
         ZIO.logError(err.getStackTrace.mkString("\n"))

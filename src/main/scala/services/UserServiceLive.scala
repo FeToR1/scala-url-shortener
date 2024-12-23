@@ -2,7 +2,6 @@ package services
 
 import domain.models.*
 import domain.traits.*
-import repositories.UserRepositoryLive
 import zio.*
 
 import java.util.UUID
