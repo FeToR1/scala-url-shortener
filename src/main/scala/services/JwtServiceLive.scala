@@ -1,14 +1,16 @@
 package services
 
+import api.ErrorResponse
 import configuration.AuthConfig
 import pdi.jwt.{Jwt, JwtAlgorithm, JwtClaim}
 import zio.*
+import zio.http.{Handler, HandlerAspect, Header, Headers, Request, Response}
 
 import java.time.Clock
 import java.util.UUID
 import scala.util.Try
 
-final case class JwtServiceLive(authConfig: AuthConfig) {
+final case class JwtServiceLive(private val authConfig: AuthConfig) {
 
   implicit val clock: Clock = Clock.systemUTC
 
@@ -37,6 +39,13 @@ final case class JwtServiceLive(authConfig: AuthConfig) {
 
   def generateToken(userId: UUID): Task[String] = {
     ZIO.succeed(jwtEncode(userId, authConfig.secretKey, authConfig.expiration))
+  }
+
+  def getSubjectClaim(token: String): Task[Option[String]] = {
+    ZIO
+      .fromTry(jwtDecode(token, authConfig.secretKey))
+      .map(_.subject)
+      .catchAll(_ => ZIO.succeed(None))
   }
 }
 
