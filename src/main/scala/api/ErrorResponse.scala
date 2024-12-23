@@ -28,3 +28,11 @@ object ErrorResponse:
   lazy val internalServerError: Response =
     Response.json(DetailedErrorResponse("Internal server error", Some("An unexpected error occurred. Please try again later.")).toJson)
       .copy(status = Status.InternalServerError)
+    
+  lazy val tokenExpired: Response =
+    Response.json(DetailedErrorResponse("Token expired", Some("Please login again.")).toJson)
+      .copy(status = Status.Unauthorized)
+    
+  lazy val claimNotFound: Response =
+    Response.json(DetailedErrorResponse("Claim not found", Some("Please check the claim identifier.")).toJson)
+      .copy(status = Status.NotFound)
