@@ -2,6 +2,7 @@ package services
 
 import api.ErrorResponse
 import configuration.AuthConfig
+import domain.exceptions.ApiError.TokenError
 import pdi.jwt.{Jwt, JwtAlgorithm, JwtClaim}
 import zio.*
 import zio.http.{Handler, HandlerAspect, Header, Headers, Request, Response}
@@ -34,7 +35,11 @@ final case class JwtServiceLive(private val authConfig: AuthConfig) {
       .map { claim =>
         claim.expiration.exists(_ < clock.millis())
       }
-      .catchAll(_ => ZIO.succeed(true))
+      .catchAll(_ => ZIO.fail {
+        val e = TokenError(s"Invalid token: $token")
+        ZIO.logError(e.message)
+        e
+      })
   }
 
   def generateToken(userId: UUID): Task[String] = {

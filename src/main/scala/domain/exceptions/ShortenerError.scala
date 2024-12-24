@@ -28,7 +28,9 @@ object ApiError {
   case class UnauthorizedError(message: String) extends ApiError
   case class JsonDecodingError(message: String) extends ApiError
   case class RequestError(message: String) extends ApiError
-
+  
+  case class TokenError(message: String) extends ApiError
+  
   given JsonEncoder[ApiError] = DeriveJsonEncoder.gen[ApiError]
 }
 
