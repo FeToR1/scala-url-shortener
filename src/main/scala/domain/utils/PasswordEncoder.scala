@@ -1,4 +1,4 @@
-package domain.crypto
+package domain.utils
 
 import org.mindrot.jbcrypt.BCrypt
 

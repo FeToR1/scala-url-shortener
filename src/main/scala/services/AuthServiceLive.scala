@@ -1,7 +1,7 @@
 package services
 
 import configuration.AuthConfig
-import domain.crypto.PasswordEncoder
+import domain.utils.PasswordEncoder
 import domain.exceptions.ApiError.UnauthorizedError
 import domain.exceptions.RepositoryError.*
 import domain.models.input.*

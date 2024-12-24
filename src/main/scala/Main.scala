@@ -1,6 +1,6 @@
 import api.*
 import configuration.*
-import domain.crypto.BCryptPasswordEncoder
+import domain.utils.BCryptPasswordEncoder
 import domain.traits.*
 import services.*
 import repositories.*
