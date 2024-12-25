@@ -16,11 +16,11 @@ final case class LinkServiceLive(
       result <- repository.create(entity)
     } yield result.map(converter.toDTO)
 
-  def delete(id: UUID): Task[Option[Boolean]] =
-    repository.delete(id)
+  def delete(key: String): Task[Option[Boolean]] =
+    repository.delete(key)
 
-  def get(id: UUID): Task[Option[LinkDTO]] =
-    repository.get(id).map(_.map(converter.toDTO))
+  def get(key: String): Task[Option[LinkDTO]] =
+    repository.get(key).map(_.map(converter.toDTO))
 
   def getAll: Task[List[LinkDTO]] =
     repository.getAll.map(_.map(converter.toDTO))

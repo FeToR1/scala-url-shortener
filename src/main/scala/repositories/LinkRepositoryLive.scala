@@ -26,9 +26,9 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
           DatabaseError("Error during link creation", Some(ex))
       }
 
-  def delete(id: UUID): Task[Option[Boolean]] =
+  def delete(key: String): Task[Option[Boolean]] =
     run {
-      query[Link].filter(link => link.linkId == lift(id)).delete
+      query[Link].filter(_.shortUrl == lift(key)).delete
     }.map {
       case 0 => Some(false)
       case _ => Some(true)
@@ -36,15 +36,15 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
       DatabaseError("Error during link deletion", Some(ex))
     }
 
-  def get(id: UUID): Task[Option[Link]] =
+
+
+  def get(key: String): Task[Option[Link]] =
     run {
-      query[Link].filter(link => link.linkId == lift(id))
-    }.map(_.headOption)
+      query[Link].filter(_.shortUrl == lift(key))
+    }
+      .map(_.headOption)
       .mapError { ex =>
-        DatabaseError(
-          "Error during link retrieval",
-          Some(ex)
-        )
+        DatabaseError("Error during link retrieval", Some(ex))
       }
 
   def getAll: Task[List[Link]] =
@@ -55,14 +55,23 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
   def update(link: Link): Task[Option[Link]] =
     run {
       query[Link]
-        .filter(_.linkId == lift(link.linkId))
+        .filter(_.shortUrl == lift(link.shortUrl))
         .update(
           _.originalUrl -> lift(link.originalUrl),
-          _.shortUrl -> lift(link.shortUrl),
           _.clicksCount -> lift(link.clicksCount),
           _.updatedAt -> lift(link.updatedAt)
         )
         .returningMany(identity)
+    }.map(_.headOption).mapError { ex =>
+      DatabaseError("Error during link update", Some(ex))
+    }
+
+  def getAndIncrementClickCount(shortUrl: String): Task[Option[Link]] =
+    run {
+      quote {
+        querySchema[Link]("increment_click_count")
+          .filter(_.shortUrl == lift(shortUrl))
+      }
     }.map(_.headOption).mapError { ex =>
       DatabaseError("Error during link update", Some(ex))
     }

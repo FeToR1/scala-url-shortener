@@ -10,7 +10,7 @@ final case class RegisterDTO(
     email: String,
     password: String
 ) extends BaseDTO {
-  def toUserDTO: UserDTO = UserDTO(UUID.randomUUID(), email, password)
+  def toUserDTO: UserDTO = UserDTO(email, password)
 }
 
 object RegisterDTO {

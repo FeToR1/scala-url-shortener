@@ -8,21 +8,19 @@ import java.util.UUID
 import java.time.Instant
 
 final case class Link(
-    linkId: UUID,
-    userId: UUID,
+    userEmail: String,
     originalUrl: String,
     shortUrl: String,
     createdAt: Instant,
     updatedAt: Instant,
     clicksCount: Int
-) extends BaseEntity
+) extends BaseEntity 
 
 final case class LinkDTO(
-    linkId: UUID,
-    userId: UUID,
+    userEmail: String,
     originalUrl: String,
     shortUrl: String
-) extends BaseDTO
+) extends BaseDTO 
 
 object LinkDTO {
   implicit val linkDTODecoder: JsonDecoder[LinkDTO] =
@@ -39,8 +37,7 @@ object LinkConverter extends DTOConverter[Link, LinkDTO] {
     for {
       now <- ZIO.succeed(Instant.now())
     } yield Link(
-      linkId = UUID.randomUUID(),
-      userId = dto.userId,
+      userEmail = dto.userEmail,
       originalUrl = dto.originalUrl,
       shortUrl = dto.shortUrl,
       createdAt = now,
@@ -49,5 +46,5 @@ object LinkConverter extends DTOConverter[Link, LinkDTO] {
     )
 
   override def toDTO(entity: Link): LinkDTO =
-    LinkDTO(entity.linkId, entity.userId, entity.originalUrl, entity.shortUrl)
+    LinkDTO(entity.userEmail, entity.originalUrl, entity.shortUrl)
 }

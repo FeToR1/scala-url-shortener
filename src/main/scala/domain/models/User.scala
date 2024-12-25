@@ -1,25 +1,23 @@
 package domain.models
 
-import domain.traits.{BaseDTO, BaseEntity, DTOConverter}
+import domain.traits.*
 import zio.*
-import zio.json.{DeriveJsonDecoder, DeriveJsonEncoder, JsonDecoder, JsonEncoder}
+import zio.json.*
 
 import java.util.UUID
 import java.time.Instant
 
 final case class User(
-    userId: UUID,
     email: String,
     password: String,
     createdAt: Instant,
     updatedAt: Instant
-) extends BaseEntity
+) extends BaseEntity 
 
 final case class UserDTO(
-    userId: UUID,
     email: String,
     password: String
-) extends BaseDTO
+) extends BaseDTO 
 
 object UserDTO {
   implicit val UserDTODecoder: JsonDecoder[UserDTO] =
@@ -36,7 +34,6 @@ object UserConverter extends DTOConverter[User, UserDTO] {
     for {
       now <- ZIO.succeed(Instant.now())
     } yield User(
-      userId = UUID.randomUUID(),
       email = dto.email,
       password = dto.password,
       createdAt = now,
@@ -44,5 +41,5 @@ object UserConverter extends DTOConverter[User, UserDTO] {
     )
 
   override def toDTO(entity: User): UserDTO =
-    UserDTO(entity.userId, entity.email, entity.password)
+    UserDTO(entity.email, entity.password)
 }

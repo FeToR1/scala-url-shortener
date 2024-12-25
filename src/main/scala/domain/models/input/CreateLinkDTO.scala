@@ -10,10 +10,9 @@ import java.util.UUID
 final case class CreateLinkDTO(
     originalUrl: String
 ) extends BaseDTO {
-  def toLinkDTO(userId: UUID): LinkDTO =
+  def toLinkDTO(userEmail: String): LinkDTO =
     LinkDTO(
-      userId = userId,
-      linkId = UUID.randomUUID(),
+      userEmail = userEmail,
       originalUrl = originalUrl,
       shortUrl = ShortLinkGenerator.generateShortUrl(originalUrl)
     )

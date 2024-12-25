@@ -16,11 +16,11 @@ final case class JwtServiceLive(private val authConfig: AuthConfig) {
   implicit val clock: Clock = Clock.systemUTC
 
   private def jwtEncode(
-      userId: UUID,
+      userEmail: String,
       secretKey: String,
       expirationTime: Long
   ): String = {
-    val claim = JwtClaim(subject = Some(userId.toString)).issuedNow
+    val claim = JwtClaim(subject = Some(userEmail)).issuedNow
       .expiresIn(expirationTime)
 
     Jwt.encode(claim, secretKey, JwtAlgorithm.HS512)
@@ -42,8 +42,8 @@ final case class JwtServiceLive(private val authConfig: AuthConfig) {
       })
   }
 
-  def generateToken(userId: UUID): Task[String] = {
-    ZIO.succeed(jwtEncode(userId, authConfig.secretKey, authConfig.expiration))
+  def generateToken(userEmail: String): Task[String] = {
+    ZIO.succeed(jwtEncode(userEmail, authConfig.secretKey, authConfig.expiration))
   }
 
   def getSubjectClaim(token: String): Task[Option[String]] = {

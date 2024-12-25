@@ -18,7 +18,7 @@ final case class AuthServiceLive(
       loginDTO: LoginDTO
   ): Task[TokenDTO] = {
     for {
-      userOption <- userService.getByEmail(loginDTO.email)
+      userOption <- userService.get(loginDTO.email)
       _ <- ZIO.fail(NotFoundError("User not found")) when userOption.isEmpty
       user = userOption.get
 
@@ -26,7 +26,7 @@ final case class AuthServiceLive(
         UnauthorizedError("Invalid password")
       ) unless passwordEncoder.matches(loginDTO.password, user.password)
 
-      token <- jwtService.generateToken(user.userId)
+      token <- jwtService.generateToken(user.email)
     } yield TokenDTO(token)
   }
 
@@ -34,7 +34,7 @@ final case class AuthServiceLive(
       registerDTO: RegisterDTO
   ): Task[TokenDTO] = {
     for {
-      userOption <- userService.getByEmail(registerDTO.email)
+      userOption <- userService.get(registerDTO.email)
       _ <- ZIO.fail(
         DuplicateKeyError("User already exists")
       ) when userOption.isDefined
@@ -47,7 +47,7 @@ final case class AuthServiceLive(
         DatabaseError("Failed to create user")
       ) when createdUser.isEmpty
 
-      token <- jwtService.generateToken(createdUser.get.userId)
+      token <- jwtService.generateToken(createdUser.get.email)
     } yield TokenDTO(token)
   }
 }

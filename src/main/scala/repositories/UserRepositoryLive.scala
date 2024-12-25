@@ -27,9 +27,9 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
       error
     }
 
-  def delete(id: UUID): Task[Option[Boolean]] =
+  def delete(key: String): Task[Option[Boolean]] =
     run {
-      querySchema[User]("users").filter(u => u.userId == lift(id)).delete
+      querySchema[User]("users").filter(u => u.email == lift(key)).delete
     }.map {
       case 0 => Some(false)
       case _ => Some(true)
@@ -37,24 +37,15 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
       DatabaseError("Error during user deletion", Some(ex))
     }
 
-  def get(id: UUID): Task[Option[User]] =
+  def get(key: String): Task[Option[User]] =
     run {
-      querySchema[User]("users").filter(u => u.userId == lift(id))
+      querySchema[User]("users").filter(u => u.email == lift(key))
     }
       .map(_.headOption)
       .mapError { ex =>
         DatabaseError("Error during user retrieval", Some(ex))
       }
 
-  def getByEmail(email: String): Task[Option[User]] =
-    run {
-      querySchema[User]("users").filter(u => u.email == lift(email))
-    }
-      .map(_.headOption)
-      .mapError { ex =>
-        DatabaseError("Error during user retrieval", Some(ex))
-      }
-    
   def getAll: Task[List[User]] =
     run(querySchema[User]("users")).mapError { ex =>
       DatabaseError(
@@ -66,7 +57,7 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
   def update(user: User): Task[Option[User]] =
     run {
       querySchema[User]("users")
-        .filter(_.userId == lift(user.userId))
+        .filter(_.email == lift(user.email))
         .update(
           _.email -> lift(user.email),
           _.password -> lift(user.password),
