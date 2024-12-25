@@ -66,7 +66,9 @@ val bearerAuthWithContext: HandlerAspect[Any, String] =
             subjectOpt <- jwtServiceLive.getSubjectClaim(token.value.mkString)
             subject <- ZIO.fromOption(subjectOpt).orElseFail(ErrorResponse.claimNotFound)
           } yield (request, subject))
-            .mapError(_ => ErrorResponse.unauthorized)
+            .mapError(error =>
+              println(s"Error occurred: $error")
+              ErrorResponse.unauthorized)
 
         case _ =>
           ZIO.fail(ErrorResponse.unauthorized)

@@ -23,6 +23,7 @@ lazy val root = (project in file("."))
       "org.flywaydb" % "flyway-database-postgresql" % "10.17.2",
       // jwt
       "com.github.jwt-scala" %% "jwt-core" % "10.0.1",
+//      "pdi" %% "jwt-spray-json" % "5.0.0
       // crypto
       "org.mindrot" % "jbcrypt" % "0.4"
     )

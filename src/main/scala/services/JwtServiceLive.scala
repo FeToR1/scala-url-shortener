@@ -20,36 +20,38 @@ final case class JwtServiceLive(private val authConfig: AuthConfig) {
       secretKey: String,
       expirationTime: Long
   ): String = {
-    val claim = JwtClaim(subject = Some(userEmail)).issuedNow
+    val claim = JwtClaim().issuedNow
       .expiresIn(expirationTime)
-
-    Jwt.encode(claim, secretKey, JwtAlgorithm.HS512)
+      .about(userEmail)
+    println(s"Claim encoded: $claim")
+    val jwtToken = Jwt.encode(claim, secretKey, JwtAlgorithm.HS512)
+    val claim2 = Jwt.decode(jwtToken, secretKey, Seq(JwtAlgorithm.HS512)).get
+    println(s"Claim decoded: $claim2")
+    jwtToken
   }
 
-  private def jwtDecode(token: String, secretKey: String): Try[JwtClaim] =
+  private def jwtDecode(token: String, secretKey: String): Try[JwtClaim] = {
     Jwt.decode(token, secretKey, Seq(JwtAlgorithm.HS512))
+  }
 
   def isTokenExpired(token: String): Task[Boolean] = {
-    ZIO
-      .fromTry(jwtDecode(token, authConfig.secretKey))
-      .map { claim =>
-        claim.expiration.exists(_ < clock.millis())
-      }
-      .catchAll(_ => ZIO.fail {
-        val e = TokenError(s"Invalid token: $token")
-        ZIO.logError(e.message)
-        e
-      })
+    ZIO.succeed(Jwt.isValid(token))
   }
 
   def generateToken(userEmail: String): Task[String] = {
-    ZIO.succeed(jwtEncode(userEmail, authConfig.secretKey, authConfig.expiration))
+    ZIO.succeed(
+      jwtEncode(userEmail, authConfig.secretKey, authConfig.expiration)
+    )
   }
 
   def getSubjectClaim(token: String): Task[Option[String]] = {
     ZIO
       .fromTry(jwtDecode(token, authConfig.secretKey))
-      .map(_.subject)
+      .map { claim =>
+        println(s"Decoded claim: $claim")  // Логируем весь claim
+        println(s"Decoded claim subject: ${claim.subject}")  // Логируем только subject
+        claim.subject
+      }
       .catchAll(_ => ZIO.succeed(None))
   }
 }
