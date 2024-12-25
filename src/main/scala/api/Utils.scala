@@ -3,13 +3,11 @@ package api
 import com.typesafe.config.ConfigFactory
 import configuration.AuthConfig
 import domain.exceptions.ApiError.{JsonDecodingError, RequestError}
-import domain.exceptions.RepositoryError.DatabaseError
 import domain.exceptions.{ApiError, RepositoryError, ShortenerError, UnknownError}
 import services.JwtServiceLive
-import zio.http.codec.PathCodec
-import zio.{IO, URIO, ZIO, ZLayer}
-import zio.http.{Handler, HandlerAspect, Header, Headers, MediaType, Request, Response, Status}
+import zio.http.*
 import zio.json.*
+import zio.{IO, URIO, ZIO}
 
 
 extension(request: Request)
@@ -34,28 +32,19 @@ extension[R] (
       case e: ShortenerError => e  
       case e: Throwable => UnknownError(s"Unexpected error: ${e.getMessage}")
     }
-    .tapError {
-      case err: (RepositoryError.NotFoundError | RepositoryError.DuplicateKeyError | ApiError) =>
-        ZIO.logDebug(err.message)
-      case err: DatabaseError =>
-        ZIO.logError(err.cause.map(_.getMessage).getOrElse(""))
-      case err: ShortenerError =>
-        ZIO.logError(err.message)
-        ZIO.logError(err.getStackTrace.mkString("\n"))
-    }
     .catchAll {
       case err: RepositoryError.DuplicateKeyError =>
-        ZIO.succeed(ErrorResponse.conflict)
+        ZIO.logDebug(err.message) *> ZIO.succeed(ErrorResponse.conflict)
       case err: RepositoryError.NotFoundError =>
-        ZIO.succeed(ErrorResponse.notFound)
+        ZIO.logDebug(err.message) *> ZIO.succeed(ErrorResponse.notFound)
       case err: RepositoryError.DatabaseError =>
-        ZIO.succeed(ErrorResponse.internalServerError)
+        ZIO.logError(err.cause.map(_.getMessage).getOrElse("")) *> ZIO.succeed(ErrorResponse.internalServerError)
       case err: (RepositoryError.ValidationError | ApiError.RequestError | ApiError.JsonDecodingError) =>
         ZIO.succeed(ErrorResponse.badRequest)
       case err: ApiError.UnauthorizedError =>
         ZIO.succeed(ErrorResponse.unauthorized)
       case err =>
-        ZIO.succeed(ErrorResponse.internalServerError)
+        ZIO.logError(err.message) *> ZIO.logError(err.getStackTrace.mkString("\n")) *> ZIO.succeed(ErrorResponse.internalServerError)
     }
 
 val requireContentType: HandlerAspect[Any, Unit] =
