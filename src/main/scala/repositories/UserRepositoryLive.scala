@@ -7,8 +7,6 @@ import io.getquill.*
 import io.getquill.jdbczio.Quill
 import zio.*
 
-import java.util.UUID
-
 case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
     extends UserRepository {
   import quill.*

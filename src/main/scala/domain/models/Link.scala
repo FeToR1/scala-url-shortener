@@ -4,7 +4,6 @@ import domain.traits.{BaseDTO, BaseEntity, DTOConverter}
 import zio.*
 import zio.json.{DeriveJsonDecoder, DeriveJsonEncoder, JsonDecoder, JsonEncoder}
 
-import java.util.UUID
 import java.time.Instant
 
 final case class Link(

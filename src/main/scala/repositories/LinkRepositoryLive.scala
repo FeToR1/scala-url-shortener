@@ -7,8 +7,6 @@ import io.getquill.*
 import io.getquill.jdbczio.Quill
 import zio.*
 
-import java.util.UUID
-
 case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
     extends LinkRepository {
   import quill._
