@@ -19,8 +19,7 @@ final case class AuthServiceLive(
   ): Task[TokenDTO] = {
     for {
       userOption <- userService.get(loginDTO.email)
-      _ <- ZIO.fail(NotFoundError("User not found")) when userOption.isEmpty
-      user = userOption.get
+      user <- ZIO.fromOption(userOption).mapError(_ => NotFoundError("User not found"))
 
       _ <- ZIO.fail(
         UnauthorizedError("Invalid password")
