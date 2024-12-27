@@ -4,7 +4,6 @@ import com.typesafe.config.ConfigFactory
 import configuration.AuthConfig
 import domain.exceptions.ApiError.{JsonDecodingError, RequestError}
 import domain.exceptions.{ApiError, RepositoryError, ShortenerError, UnknownError}
-import services.JwtServiceLive
 import zio.http.*
 import zio.json.*
 import zio.{IO, URIO, ZIO}
@@ -46,33 +45,3 @@ extension[R] (
       case err =>
         ZIO.logError(err.message) *> ZIO.logError(err.getStackTrace.mkString("\n")) *> ZIO.succeed(ErrorResponse.internalServerError)
     }
-
-val requireContentType: HandlerAspect[Any, Unit] =
-  HandlerAspect
-    .Allow(())
-    .apply(req => req.headers.get(Header.ContentType).exists(_.mediaType == MediaType.application.json))
-
-val authConfig: AuthConfig = AuthConfig.load(ConfigFactory.load())
-val jwtServiceLive: JwtServiceLive = JwtServiceLive(authConfig)
-
-val bearerAuthWithContext: HandlerAspect[Any, String] =
-  HandlerAspect.interceptIncomingHandler(
-    Handler.fromFunctionZIO[Request] { request =>
-      request.header(Header.Authorization) match {
-        case Some(Header.Authorization.Bearer(token)) =>
-          (for {
-            isExpired <- jwtServiceLive.isTokenExpired(token.value.mkString)
-            _ <- ZIO.fail(ErrorResponse.tokenExpired) when isExpired
-            subjectOpt <- jwtServiceLive.getSubjectClaim(token.value.mkString)
-            subject <- ZIO.fromOption(subjectOpt).orElseFail(ErrorResponse.claimNotFound)
-          } yield (request, subject))
-            .mapError(error =>
-              println(s"Error occurred: $error")
-              ErrorResponse.unauthorized)
-
-        case _ =>
-          ZIO.fail(ErrorResponse.unauthorized)
-      }
-    }
-  )
-

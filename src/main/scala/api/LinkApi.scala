@@ -7,7 +7,7 @@ import zio.*
 import zio.http.*
 import zio.json.*
 
-final case class LinkApi(linkService: LinkServiceLive) {
+final case class LinkApi(linkService: LinkServiceLive, apiAspects: ApiHandlerAspects) {
 
   val routes: Routes[Any, Response] =
     Routes(
@@ -23,10 +23,10 @@ final case class LinkApi(linkService: LinkServiceLive) {
             response <- linkService.create(linkDto).toJsonResponse
           } yield response).handleErrors
         }
-    ) @@ requireContentType @@ bearerAuthWithContext
+    ) @@ apiAspects.requireContentType @@ apiAspects.bearerAuthWithContext
 }
 
 object LinkApi {
-  val layer: URLayer[LinkServiceLive, LinkApi] =
+  val layer: ZLayer[LinkServiceLive with ApiHandlerAspects, Nothing, LinkApi] =
     ZLayer.fromFunction(LinkApi.apply)
 }

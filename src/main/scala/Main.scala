@@ -38,6 +38,7 @@ object Main extends ZIOAppDefault {
         JwtServiceLive.layer,
         AuthServiceLive.layer,
         // API Layers
+        ApiHandlerAspects.layer,
         AuthApi.layer,
         LinkApi.layer
       )

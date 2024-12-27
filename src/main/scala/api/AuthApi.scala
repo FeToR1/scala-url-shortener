@@ -6,7 +6,10 @@ import services.AuthServiceLive
 import zio.*
 import zio.http.*
 
-final case class AuthApi(authService: AuthServiceLive) {
+final case class AuthApi(
+    authService: AuthServiceLive,
+    apiAspects: ApiHandlerAspects
+) {
 
   val routes: Routes[Any, Response] =
     Routes(
@@ -28,11 +31,11 @@ final case class AuthApi(authService: AuthServiceLive) {
             .toJsonResponse
             .handleErrors
         }
-    ) @@ requireContentType
+    ) @@ apiAspects.requireContentType
 }
 
 object AuthApi {
 
-  val layer: URLayer[AuthServiceLive, AuthApi] =
+  val layer: URLayer[AuthServiceLive with ApiHandlerAspects, AuthApi] =
     ZLayer.fromFunction(AuthApi.apply)
 }
