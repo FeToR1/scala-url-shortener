@@ -5,7 +5,7 @@ import zio.{ULayer, ZLayer}
 import java.util.UUID
 
 object ShortLinkGenerator {
-  def generateShortUrl(originalUrl: String): String = {
+  def generateShortUrl(): String = {
     UUID.randomUUID().toString.take(8)
   }
 }

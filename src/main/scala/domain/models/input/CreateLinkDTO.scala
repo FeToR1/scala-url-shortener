@@ -14,7 +14,7 @@ final case class CreateLinkDTO(
     LinkDTO(
       userEmail = userEmail,
       originalUrl = originalUrl,
-      shortUrl = ShortLinkGenerator.generateShortUrl(originalUrl)
+      shortUrl = ShortLinkGenerator.generateShortUrl()
     )
 }
 
