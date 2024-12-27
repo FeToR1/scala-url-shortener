@@ -1,10 +1,11 @@
 ThisBuild / version := "0.1.0-SNAPSHOT"
-ThisBuild / scalaVersion := "3.5.0"
+ThisBuild / scalaVersion := "3.3.3"
 
 lazy val root = (project in file("."))
   .settings(
     name := "link-shortener",
     libraryDependencies ++= Seq(
+      
       // ZIO Libraries
       "dev.zio" %% "zio" % "2.1.13",
       "dev.zio" %% "zio-config-magnolia" % "4.0.2",
@@ -22,8 +23,7 @@ lazy val root = (project in file("."))
       "org.flywaydb" % "flyway-core" % "10.17.2",
       "org.flywaydb" % "flyway-database-postgresql" % "10.17.2",
       // jwt
-      "com.github.jwt-scala" %% "jwt-core" % "10.0.1",
-//      "pdi" %% "jwt-spray-json" % "5.0.0
+      "com.github.jwt-scala" %% "jwt-zio-json" % "10.0.1",
       // crypto
       "org.mindrot" % "jbcrypt" % "0.4"
     )
