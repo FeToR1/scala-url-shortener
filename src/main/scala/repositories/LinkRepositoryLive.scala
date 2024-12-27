@@ -13,7 +13,7 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
 
   def create(link: Link): Task[Option[Link]] =
     run {
-      query[Link].insertValue(lift(link)).returning(identity)
+      querySchema[Link]("links").insertValue(lift(link)).returning(identity)
     }
       .map(Some(_))
       .mapError {
@@ -26,7 +26,7 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
 
   def delete(key: String): Task[Option[Boolean]] =
     run {
-      query[Link].filter(_.shortUrl == lift(key)).delete
+      querySchema[Link]("links").filter(_.shortUrl == lift(key)).delete
     }.map {
       case 0 => Some(false)
       case _ => Some(true)
@@ -38,7 +38,7 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
 
   def get(key: String): Task[Option[Link]] =
     run {
-      query[Link].filter(_.shortUrl == lift(key))
+      querySchema[Link]("links").filter(_.shortUrl == lift(key))
     }
       .map(_.headOption)
       .mapError { ex =>
@@ -46,13 +46,13 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
       }
 
   def getAll: Task[List[Link]] =
-    run(query[Link]).mapError { ex =>
+    run(querySchema[Link]("links")).mapError { ex =>
       DatabaseError("Error while fetching all links", Some(ex))
     }
 
   def update(link: Link): Task[Option[Link]] =
     run {
-      query[Link]
+      querySchema[Link]("links")
         .filter(_.shortUrl == lift(link.shortUrl))
         .update(
           _.originalUrl -> lift(link.originalUrl),
