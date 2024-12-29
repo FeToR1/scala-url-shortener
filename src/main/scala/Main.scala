@@ -1,6 +1,6 @@
 import api.*
 import configuration.*
-import domain.utils.BCryptPasswordEncoder
+import domain.utils.{BCryptPasswordEncoder, ShortLinkGenerator}
 import domain.traits.*
 import services.*
 import repositories.*
@@ -14,8 +14,9 @@ object Main extends ZIOAppDefault {
   private val server =
     for {
       linkApi <- ZIO.service[LinkApi]
+      shortApi <- ZIO.service[ShortLinkApi]
       authApi <- ZIO.service[AuthApi]
-      allRoutes = linkApi.routes ++ authApi.routes
+      allRoutes = linkApi.routes ++ authApi.routes ++ shortApi.routes
       _ <- Server.serve(allRoutes)
     } yield ()
 
@@ -32,6 +33,7 @@ object Main extends ZIOAppDefault {
         LinkRepositoryLive.layer,
         UserRepositoryLive.layer,
         // Services Layers
+        ShortLinkGenerator.layer,
         LinkServiceLive.layer,
         UserServiceLive.layer,
         BCryptPasswordEncoder.layer,
@@ -39,6 +41,7 @@ object Main extends ZIOAppDefault {
         AuthServiceLive.layer,
         // API Layers
         ApiHandlerAspects.layer,
+        ShortLinkApi.layer,
         AuthApi.layer,
         LinkApi.layer
       )
