@@ -1,6 +1,7 @@
 package domain.utils
 
 import org.mindrot.jbcrypt.BCrypt
+import zio.RLayer
 
 trait PasswordEncoder {
   def encode(password: String): String
@@ -19,6 +20,6 @@ private final case class BCryptPasswordEncoder() extends PasswordEncoder {
 }
 
 object BCryptPasswordEncoder {
-  val layer: zio.RLayer[Any, PasswordEncoder] =
+  val layer: RLayer[Any, PasswordEncoder] =
     zio.ZLayer.succeed(BCryptPasswordEncoder())
 }
