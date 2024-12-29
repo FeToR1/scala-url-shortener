@@ -3,8 +3,7 @@ CREATE TABLE IF NOT EXISTS users
     email       VARCHAR(255) PRIMARY KEY,
 
     password    VARCHAR(255) NOT NULL,
-    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 
@@ -15,7 +14,6 @@ CREATE TABLE IF NOT EXISTS links
     user_email        VARCHAR(255) NOT NULL,
     original_url TEXT NOT NULL,
     created_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     clicks_count INT DEFAULT 0,
     CONSTRAINT fk_email FOREIGN KEY (user_email) REFERENCES users (email) ON DELETE CASCADE
 );
