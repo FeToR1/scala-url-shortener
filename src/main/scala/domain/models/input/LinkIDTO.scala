@@ -1,25 +1,25 @@
 package domain.models.input
 
-import domain.traits.BaseDTO
+import domain.traits.InputDTO
 import zio.json.{DeriveJsonDecoder, JsonDecoder}
 
 import java.time.Instant
 
 final case class CreateLinkIDTO(
     originalUrl: String
-) extends BaseDTO
+) extends InputDTO
 
 final case class GetLinkIDTO(
     shortUrl: String
-) extends BaseDTO
+) extends InputDTO
 
 final case class GetAllLinksIDTO(
     userEmail: String
-) extends BaseDTO
+) extends InputDTO
 
 final case class DeleteLinkIDTO(
     shortUrl: String
-) extends BaseDTO
+) extends InputDTO
 
 object CreateLinkIDTO {
   given JsonDecoder[CreateLinkIDTO] = DeriveJsonDecoder.gen[CreateLinkIDTO]

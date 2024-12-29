@@ -1,6 +1,6 @@
 package domain.models.output
 
-import domain.traits.BaseDTO
+import domain.traits.OutputDTO
 import zio.json.{DeriveJsonEncoder, JsonEncoder}
 
 import java.time.Instant
@@ -12,11 +12,11 @@ final case class LinkODTO(
     createdAt: Instant,
     updatedAt: Instant,
     clicksCount: Int
-) extends BaseDTO
+) extends OutputDTO
 
 final case class LinksListODTO(
     links: List[LinkODTO]
-) extends BaseDTO
+) extends OutputDTO
 
 
 object LinkODTO {

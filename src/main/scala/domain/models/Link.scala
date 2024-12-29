@@ -14,36 +14,3 @@ final case class Link(
     updatedAt: Instant,
     clicksCount: Int
 ) extends BaseEntity 
-
-final case class LinkDTO(
-    userEmail: String,
-    originalUrl: String,
-    shortUrl: String
-) extends BaseDTO 
-
-object LinkDTO {
-  implicit val linkDTODecoder: JsonDecoder[LinkDTO] =
-    DeriveJsonDecoder.gen[LinkDTO]
-  implicit val linkDTOEncoder: JsonEncoder[LinkDTO] =
-    DeriveJsonEncoder.gen[LinkDTO]
-  implicit val linkConverter: DTOConverter[Link, LinkDTO] = LinkConverter
-}
-
-object LinkConverter extends DTOConverter[Link, LinkDTO] {
-  val layer: ULayer[DTOConverter[Link, LinkDTO]] = ZLayer.succeed(LinkConverter)
-
-  override def fromDTO(dto: LinkDTO): UIO[Link] =
-    for {
-      now <- ZIO.succeed(Instant.now())
-    } yield Link(
-      userEmail = dto.userEmail,
-      originalUrl = dto.originalUrl,
-      shortUrl = dto.shortUrl,
-      createdAt = now,
-      updatedAt = now,
-      clicksCount = 0
-    )
-
-  override def toDTO(entity: Link): LinkDTO =
-    LinkDTO(entity.userEmail, entity.originalUrl, entity.shortUrl)
-}
