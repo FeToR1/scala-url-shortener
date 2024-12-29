@@ -1,7 +1,7 @@
 package api
 
 import domain.models.*
-import domain.models.input.{LoginDTO, RegisterDTO}
+import domain.models.input.{LoginUserIDTO, RegisterUserIDTO}
 import services.AuthServiceLive
 import zio.*
 import zio.http.*
@@ -17,7 +17,7 @@ final case class AuthApi(
       Method.POST / "auth" / "login" ->
         handler { (req: Request) =>
           req
-            .parseRequest[LoginDTO]
+            .parseRequest[LoginUserIDTO]
             .flatMap(authService.login)
             .toJsonResponse
             .handleErrors
@@ -26,7 +26,7 @@ final case class AuthApi(
       Method.POST / "auth" / "register" ->
         handler { (req: Request) =>
           req
-            .parseRequest[RegisterDTO]
+            .parseRequest[RegisterUserIDTO]
             .flatMap(authService.register)
             .toJsonResponse
             .handleErrors
