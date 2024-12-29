@@ -1,40 +1,44 @@
 package services
 
 import domain.models.*
+import domain.models.input.{CreateUserIDTO, GetUserIDTO}
+import domain.models.output.{DeleteODTO, UserFullODTO, UserODTO, UsersListODTO}
 import domain.traits.*
 import zio.*
 
-import java.util.UUID
-
 final case class UserServiceLive(
-    repository: UserRepository,
-    converter: DTOConverter[User, UserDTO]
+    repository: UserRepository
 ) extends UserService {
-  def create(dto: UserDTO): Task[Option[UserDTO]] =
+
+  // Создание нового пользователя
+  override def create(dto: CreateUserIDTO): Task[Option[UserODTO]] =
     for {
-      entity <- converter.fromDTO(dto)
-      result <- repository.create(entity)
-    } yield result.map(converter.toDTO)
+      user = User.fromDTO(dto)
+      createdUserOpt <- repository.create(user)
+    } yield createdUserOpt.map(UserODTO.toDTO)
 
-  def delete(key: String): Task[Option[Boolean]] =
-    repository.delete(key)
-
-  def get(key: String): Task[Option[UserDTO]] =
-    repository.get(key).map(_.map(converter.toDTO))
-
-  def getAll: Task[List[UserDTO]] =
-    repository.getAll.map(_.map(converter.toDTO))
-
-  def update(dto: UserDTO): Task[Option[UserDTO]] =
+  override def deleteWithEmail(email: String): Task[Option[DeleteODTO]] =
     for {
-      entity <- converter.fromDTO(dto)
-      result <- repository.update(entity)
-    } yield result.map(converter.toDTO)
+      deletedOpt <- repository.delete(email)
+    } yield deletedOpt.map(DeleteODTO.apply)
+
+  override def getWithEmail(email: String): Task[Option[UserODTO]] =
+    for {
+      userOpt <- repository.get(email)
+    } yield userOpt.map(UserODTO.toDTO)
+
+  override def get(dto: GetUserIDTO): Task[Option[UserFullODTO]] =
+    for {
+      userOpt <- repository.get(dto.email)
+    } yield userOpt.map(UserFullODTO.toDTO)
+
+  override def getAll: Task[UsersListODTO] =
+    for {
+      users <- repository.getAll
+    } yield UsersListODTO.toDTO(users)
 }
 
 object UserServiceLive {
-  val layer: ZLayer[UserRepository, Nothing, UserServiceLive] =
-    ZLayer.fromFunction((repository: UserRepository) =>
-      UserServiceLive(repository, UserConverter)
-    )
+  val layer: ZLayer[UserRepository, Nothing, UserService] =
+    ZLayer.fromFunction(UserServiceLive.apply)
 }

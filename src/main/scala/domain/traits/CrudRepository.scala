@@ -15,4 +15,6 @@ trait CrudRepository[Entity <: BaseEntity] {
 
 trait UserRepository extends CrudRepository[User]
 
-trait LinkRepository extends CrudRepository[Link]
+trait LinkRepository extends CrudRepository[Link] {
+    def getAndIncrementClickCount(shortUrl: String): Task[Option[Link]]
+}
