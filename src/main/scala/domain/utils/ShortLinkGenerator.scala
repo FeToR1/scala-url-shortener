@@ -4,8 +4,14 @@ import zio.{ULayer, ZLayer}
 
 import java.util.UUID
 
-object ShortLinkGenerator {
+
+final case class ShortLinkGenerator() {
   def generateShortUrl(): String = {
     UUID.randomUUID().toString.take(8)
   }
+}
+
+
+object ShortLinkGenerator {
+    val layer: ULayer[ShortLinkGenerator] = ZLayer.succeed(ShortLinkGenerator())
 }
