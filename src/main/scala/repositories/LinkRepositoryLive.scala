@@ -50,20 +50,6 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
       DatabaseError("Error while fetching all links", Some(ex))
     }
 
-  def update(link: Link): Task[Option[Link]] =
-    run {
-      querySchema[Link]("links")
-        .filter(_.shortUrl == lift(link.shortUrl))
-        .update(
-          _.originalUrl -> lift(link.originalUrl),
-          _.clicksCount -> lift(link.clicksCount),
-          _.updatedAt -> lift(link.updatedAt)
-        )
-        .returningMany(identity)
-    }.map(_.headOption).mapError { ex =>
-      DatabaseError("Error during link update", Some(ex))
-    }
-
   def getAndIncrementClickCount(shortUrl: String): Task[Option[Link]] =
     run {
       quote {

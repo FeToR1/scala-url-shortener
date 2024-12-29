@@ -51,20 +51,6 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
         Some(ex)
       )
     }
-
-  def update(user: User): Task[Option[User]] =
-    run {
-      querySchema[User]("users")
-        .filter(_.email == lift(user.email))
-        .update(
-          _.email -> lift(user.email),
-          _.password -> lift(user.password),
-          _.updatedAt -> lift(user.updatedAt)
-        )
-        .returningMany(identity)
-    }.map(_.headOption).mapError { ex =>
-      DatabaseError("Error during user update", Some(ex))
-    }
 }
 
 object UserRepositoryLive {
