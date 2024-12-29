@@ -1,6 +1,6 @@
 package domain.models.input
 
-import domain.traits.InputDTO
+import domain.traits.UserIDTO
 import zio.json.{DeriveJsonDecoder, JsonDecoder}
 
 import java.time.Instant
@@ -8,15 +8,13 @@ import java.time.Instant
 final case class CreateUserIDTO(
     email: String,
     password: String
-) extends InputDTO
+) extends UserIDTO
 
 final case class GetUserIDTO(
     email: String
-) extends InputDTO
-
-final case class DeleteUserIDTO(
-    email: String
-) extends InputDTO
+) extends UserIDTO {
+  def password: String = ""
+}
 
 object CreateUserIDTO {
   given JsonDecoder[CreateUserIDTO] = DeriveJsonDecoder.gen[CreateUserIDTO]
@@ -24,8 +22,4 @@ object CreateUserIDTO {
 
 object GetUserIDTO {
   given JsonDecoder[GetUserIDTO] = DeriveJsonDecoder.gen[GetUserIDTO]
-}
-
-object DeleteUserIDTO {
-  given JsonDecoder[DeleteUserIDTO] = DeriveJsonDecoder.gen[DeleteUserIDTO]
 }

@@ -8,8 +8,8 @@ import java.time.Instant
 final case class User(
     email: String,
     password: String,
-    createdAt: Instant,
-    updatedAt: Instant
-) extends BaseEntity 
-
-
+    createdAt: Instant = Instant.now
+) extends BaseEntity {
+  def fromDTO(dto: UserIDTO): User =
+    User(dto.email, dto.password)
+}

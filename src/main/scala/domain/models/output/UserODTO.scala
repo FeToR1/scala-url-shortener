@@ -1,5 +1,6 @@
 package domain.models.output
 
+import domain.models.User
 import domain.traits.OutputDTO
 import zio.json.{DeriveJsonEncoder, JsonEncoder}
 
@@ -22,15 +23,16 @@ final case class UserFullODTO(
 
 object UserODTO {
   given JsonEncoder[UserODTO] = DeriveJsonEncoder.gen[UserODTO]
-  def toDTO(email: String, createdAt: Instant): UserODTO =
-    UserODTO(email, createdAt)
+  def toDTO(user: User): UserODTO = UserODTO(user.email, user.createdAt)
 }
 object UsersListODTO {
   given JsonEncoder[UsersListODTO] = DeriveJsonEncoder.gen[UsersListODTO]
-  def toDTO(users: List[UserODTO]): UsersListODTO = UsersListODTO(users)
+  def toDTO(users: List[User]): UsersListODTO = UsersListODTO(
+    users.map(UserODTO.toDTO)
+  )
 }
 
 object UserFullODTO {
-  def toDTO(email: String, password: String, createdAt: Instant): UserFullODTO =
-    UserFullODTO(email, password, createdAt)
+  def toDTO(user: User): UserFullODTO =
+    UserFullODTO(user.email, user.password, user.createdAt)
 }
