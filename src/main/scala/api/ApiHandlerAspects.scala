@@ -1,10 +1,14 @@
 package api
 
+import domain.models.input.GetUserIDTO
 import services.{JwtServiceLive, UserServiceLive}
 import zio.http.*
 import zio.{ZIO, ZLayer}
 
-final case class ApiHandlerAspects(jwtService: JwtServiceLive, userService: UserServiceLive) {
+final case class ApiHandlerAspects(
+    jwtService: JwtServiceLive,
+    userService: UserServiceLive
+) {
 
   val requireContentType: HandlerAspect[Any, Unit] =
     HandlerAspect
@@ -27,8 +31,10 @@ final case class ApiHandlerAspects(jwtService: JwtServiceLive, userService: User
               subject <- ZIO
                 .fromOption(subjectOpt)
                 .orElseFail(ErrorResponse.claimNotFound)
-              userOpt <- userService.get(subject)
-              user <- ZIO.fromOption(userOpt).orElseFail(ErrorResponse.unauthorized)
+              userOpt <- userService.get(GetUserIDTO(subject))
+              user <- ZIO
+                .fromOption(userOpt)
+                .orElseFail(ErrorResponse.unauthorized)
             } yield (request, subject))
               .mapError(_ => ErrorResponse.unauthorized)
 
@@ -40,6 +46,10 @@ final case class ApiHandlerAspects(jwtService: JwtServiceLive, userService: User
 }
 
 object ApiHandlerAspects {
-  val layer: ZLayer[JwtServiceLive with UserServiceLive, Nothing, ApiHandlerAspects] =
+  val layer: ZLayer[
+    JwtServiceLive with UserServiceLive,
+    Nothing,
+    ApiHandlerAspects
+  ] =
     ZLayer.fromFunction(ApiHandlerAspects.apply)
 }

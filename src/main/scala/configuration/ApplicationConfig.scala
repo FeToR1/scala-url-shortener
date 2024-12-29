@@ -9,7 +9,12 @@ final case class ApplicationConfig(db: DatabaseConfig)
 
 object ApplicationConfig {
   val layer: TaskLayer[DatabaseConfig] =
-    val configLayer = ZLayer(TypesafeConfigProvider.fromResourcePath().kebabCase.load(deriveConfig[ApplicationConfig]))
+    val configLayer = ZLayer(
+      TypesafeConfigProvider
+        .fromResourcePath()
+        .kebabCase
+        .load(deriveConfig[ApplicationConfig])
+    )
       .mapError(e => new RuntimeException(e.prettyPrint()))
     configLayer.project(_.db)
 }
