@@ -8,7 +8,6 @@ import java.util.UUID
 trait CrudRepository[Entity <: BaseEntity] {
   inline final def identity[A]: A => A = a => a
   def create(entity: Entity): Task[Option[Entity]]
-  def update(entity: Entity): Task[Option[Entity]]
   def delete(id: String): Task[Option[Boolean]]
   def get(id: String): Task[Option[Entity]]
   def getAll: Task[List[Entity]]
