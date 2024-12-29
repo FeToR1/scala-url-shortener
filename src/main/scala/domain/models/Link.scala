@@ -1,6 +1,6 @@
 package domain.models
 
-import domain.traits.{BaseDTO, BaseEntity, DTOConverter}
+import domain.traits.{BaseDTO, BaseEntity, LinkIDTO}
 import zio.*
 import zio.json.{DeriveJsonDecoder, DeriveJsonEncoder, JsonDecoder, JsonEncoder}
 
@@ -10,7 +10,9 @@ final case class Link(
     userEmail: String,
     originalUrl: String,
     shortUrl: String,
-    createdAt: Instant,
-    updatedAt: Instant,
-    clicksCount: Int
-) extends BaseEntity 
+    clicksCount: Int = 0,
+    createdAt: Instant = Instant.now
+) extends BaseEntity {
+  def fromDTO(dto: LinkIDTO): Link =
+    Link(dto.userEmail, dto.originalUrl, dto.shortUrl)
+}
