@@ -10,6 +10,6 @@ final case class TokenDTO(
 ) extends BaseDTO
 
 object TokenDTO {
-  implicit val tokenDTOEncoder: JsonEncoder[TokenDTO] =
-    DeriveJsonEncoder.gen[TokenDTO]
+  given JsonEncoder[TokenDTO] = DeriveJsonEncoder.gen[TokenDTO]
 }
+  
