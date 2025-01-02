@@ -54,18 +54,10 @@ final case class AuthServiceLive(
 }
 
 object AuthServiceLive {
-  def layer: ZLayer[
-    JwtServiceLive & UserServiceLive & PasswordEncoder & AuthConfig,
+  val layer: ZLayer[
+    JwtServiceLive & UserServiceLive & PasswordEncoder,
     Nothing,
     AuthServiceLive
   ] =
-    ZLayer.fromFunction {
-      (
-          jwtService: JwtServiceLive,
-          userService: UserServiceLive,
-          passwordEncoder: PasswordEncoder,
-          authConfig: AuthConfig
-      ) =>
-        AuthServiceLive(jwtService, userService, passwordEncoder)
-    }
+    ZLayer.fromFunction(AuthServiceLive.apply)
 }

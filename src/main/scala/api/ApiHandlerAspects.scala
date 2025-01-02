@@ -46,10 +46,7 @@ final case class ApiHandlerAspects(
 }
 
 object ApiHandlerAspects {
-  val layer: ZLayer[
-    JwtServiceLive with UserServiceLive,
-    Nothing,
-    ApiHandlerAspects
-  ] =
+  val layer
+      : ZLayer[JwtServiceLive & UserServiceLive, Nothing, ApiHandlerAspects] =
     ZLayer.fromFunction(ApiHandlerAspects.apply)
 }

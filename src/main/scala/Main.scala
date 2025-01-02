@@ -29,20 +29,21 @@ object Main extends ZIOAppDefault {
         AuthConfig.layer,
         Quill.Postgres.fromNamingStrategy(SnakeCase),
         Quill.DataSource.fromPrefix("dbConf"),
-        // Repositories Layers
+        // Utils
+        BCryptPasswordEncoder.layer,
+        ShortLinkGenerator.layer,
+        // Repositories
         LinkRepositoryLive.layer,
         UserRepositoryLive.layer,
-        // Services Layers
-        ShortLinkGenerator.layer,
+        // Services
         LinkServiceLive.layer,
         UserServiceLive.layer,
-        BCryptPasswordEncoder.layer,
         JwtServiceLive.layer,
         AuthServiceLive.layer,
-        // API Layers
-        ApiHandlerAspects.layer,
-        ShortLinkApi.layer,
+        // Api
+        LinkApi.layer,
         AuthApi.layer,
-        LinkApi.layer
+        ApiHandlerAspects.layer,
+        ShortLinkApi.layer
       )
 }

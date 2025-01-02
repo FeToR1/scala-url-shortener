@@ -2,7 +2,7 @@ package services
 
 import configuration.AuthConfig
 import pdi.jwt.{JwtAlgorithm, JwtClaim, JwtZIOJson}
-import zio.*
+import zio._
 
 import java.time.Clock
 import scala.util.Try
@@ -45,6 +45,6 @@ final case class JwtServiceLive(private val authConfig: AuthConfig) {
 }
 
 object JwtServiceLive {
-  def layer: URLayer[AuthConfig, JwtServiceLive] =
-    ZLayer.fromFunction(JwtServiceLive(_))
+  val layer: URLayer[AuthConfig, JwtServiceLive] =
+    ZLayer.fromFunction(JwtServiceLive.apply)
 }

@@ -36,6 +36,7 @@ final case class UserServiceLive(
 }
 
 object UserServiceLive {
-  val layer: ZLayer[UserRepository, Nothing, UserService] =
+  val layer: ZLayer[UserRepository, Nothing, UserServiceLive] =
     ZLayer.fromFunction(UserServiceLive.apply)
 }
+
