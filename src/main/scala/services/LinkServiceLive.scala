@@ -18,58 +18,47 @@ final case class LinkServiceLive(
     repository: LinkRepository,
     shortener: ShortLinkGenerator
 ) extends LinkService {
-  
-  override def createWithEmail(
+
+  override def createLinkForUser(
       dto: CreateLinkIDTO,
       email: String
   ): Task[Option[LinkODTO]] =
     for {
-      shortUrl <- ZIO.succeed(shortener.generateShortUrl())
-      link = Link.fromDTO(dto).copy(shortUrl = shortUrl, userEmail = email)
-      createdLinkOpt <- repository.create(link)
-    } yield createdLinkOpt.map(LinkODTO.toDTO)
+      shortUrl <- shortener.generateShortUrl()
+      newLink <- repository.create(
+        Link.fromDTO(dto).copy(userEmail = email)
+      )
+    } yield newLink.map(LinkODTO.toDTO)
 
-  override def deleteWithEmail(
+  override def deleteLinkForUser(
       dto: DeleteLinkIDTO,
       email: String
   ): Task[Option[DeleteODTO]] =
-    for {
-      linkOpt <- repository.get(dto.shortUrl)
-      result <- linkOpt match {
-        case Some(link) if link.userEmail == email =>
-          repository.delete(dto.shortUrl).map {
-            case Some(boolean) => Some(DeleteODTO(boolean))
-            case None          => None
-          }
-        case _ => ZIO.succeed(None)
-      }
-    } yield result
+    repository.deleteByShortUrlAndUserEmail(dto.shortUrl, email).map {
+      case Some(boolean) => Some(DeleteODTO(boolean))
+      case _             => None
+    }
 
-  override def getAllWithEmail(email: String): Task[LinksListODTO] =
-    for {
-      allLinks <- repository.getAll
-      userLinks = allLinks.filter(_.userEmail == email)
-    } yield LinksListODTO.toDTO(userLinks)
+  override def getAllLinksForUser(email: String): Task[LinksListODTO] =
+    repository
+      .getAllByUserEmail(email)
+      .map(links => LinksListODTO(links.map(LinkODTO.toDTO)))
 
-  override def getWithEmail(
+  override def getLinkForUser(
       dto: GetLinkIDTO,
       email: String
   ): Task[Option[LinkODTO]] =
-    for {
-      linkOpt <- repository.get(dto.shortUrl)
-    } yield linkOpt.filter(_.userEmail == email).map(LinkODTO.toDTO)
+    repository.get(dto.shortUrl).map(_.map(LinkODTO.toDTO))
 
   override def getOriginalUrl(
       dto: GetLinkIDTO
   ): Task[Option[OriginalUrlODTO]] =
-    for {
-      linkOpt <- repository.getAndIncrementClickCount(dto.shortUrl)
-    } yield linkOpt.map(OriginalUrlODTO.toDTO)
+    repository
+      .get(dto.shortUrl)
+      .map(_.map(link => OriginalUrlODTO(link.originalUrl)))
 
-  override def getAll: Task[LinksListODTO] =
-    for {
-      allLinks <- repository.getAll
-    } yield LinksListODTO.toDTO(allLinks)
+  override def getAllLinks: Task[LinksListODTO] =
+    repository.getAll.map(links => LinksListODTO(links.map(LinkODTO.toDTO)))
 
 }
 

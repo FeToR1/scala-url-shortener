@@ -10,32 +10,29 @@ final case class UserServiceLive(
     repository: UserRepository
 ) extends UserService {
 
-  // Создание нового пользователя
-  override def create(dto: CreateUserIDTO): Task[Option[UserODTO]] =
+  override def createUser(dto: CreateUserIDTO): Task[Option[UserODTO]] =
     for {
-      user = User.fromDTO(dto)
-      createdUserOpt <- repository.create(user)
-    } yield createdUserOpt.map(UserODTO.toDTO)
+      userOpt <- repository.create(User.fromDTO(dto))
+    } yield userOpt.map(UserODTO.toDTO)
 
-  override def deleteWithEmail(email: String): Task[Option[DeleteODTO]] =
-    for {
-      deletedOpt <- repository.delete(email)
-    } yield deletedOpt.map(DeleteODTO.apply)
+  override def deleteUserByEmail(email: String): Task[Option[DeleteODTO]] =
+    repository.delete(email).map {
+      case Some(boolean) => Some(DeleteODTO(boolean))
+      case _             => None
+    }
 
-  override def getWithEmail(email: String): Task[Option[UserODTO]] =
+  override def getUserByEmail(email: String): Task[Option[UserODTO]] =
     for {
       userOpt <- repository.get(email)
     } yield userOpt.map(UserODTO.toDTO)
 
-  override def get(dto: GetUserIDTO): Task[Option[UserFullODTO]] =
+  override def getUserDetails(dto: GetUserIDTO): Task[Option[UserFullODTO]] =
     for {
       userOpt <- repository.get(dto.email)
     } yield userOpt.map(UserFullODTO.toDTO)
 
-  override def getAll: Task[UsersListODTO] =
-    for {
-      users <- repository.getAll
-    } yield UsersListODTO.toDTO(users)
+  override def getAllUsers: Task[UsersListODTO] =
+    repository.getAll.map(users => UsersListODTO(users.map(UserODTO.toDTO)))
 }
 
 object UserServiceLive {
