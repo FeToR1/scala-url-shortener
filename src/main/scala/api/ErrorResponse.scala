@@ -84,3 +84,13 @@ object ErrorResponse:
         ).toJson
       )
       .copy(status = Status.NotFound)
+
+  lazy val forbidden: Response =
+    Response
+      .json(
+        DetailedErrorResponse(
+          "Forbidden",
+          Some("You do not have permission to access this resource.")
+        ).toJson
+      )
+      .copy(status = Status.Forbidden)
