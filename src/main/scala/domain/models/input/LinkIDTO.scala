@@ -1,9 +1,7 @@
 package domain.models.input
 
-import domain.traits.{InputDTO, LinkIDTO, LinkIDTOImpl}
+import domain.traits.LinkIDTOImpl
 import zio.json.{DeriveJsonDecoder, JsonDecoder}
-
-import java.time.Instant
 
 final case class CreateLinkIDTO(
     override val originalUrl: String
