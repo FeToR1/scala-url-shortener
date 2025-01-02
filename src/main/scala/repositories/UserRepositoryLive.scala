@@ -9,7 +9,7 @@ import zio.*
 
 case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
     extends UserRepository {
-  import quill.*
+  import quill._
 
   def create(user: User): Task[Option[User]] =
     run {
@@ -51,6 +51,7 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
         Some(ex)
       )
     }
+  
 }
 
 object UserRepositoryLive {

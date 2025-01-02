@@ -34,8 +34,6 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
       DatabaseError("Error during link deletion", Some(ex))
     }
 
-
-
   def get(key: String): Task[Option[Link]] =
     run {
       querySchema[Link]("links").filter(_.shortUrl == lift(key))
@@ -53,11 +51,33 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
   def getAndIncrementClickCount(shortUrl: String): Task[Option[Link]] =
     run {
       quote {
-        querySchema[Link]("increment_click_count")
-          .filter(_.shortUrl == lift(shortUrl))
+        sql"SELECT * FROM increment_click_count(${lift(shortUrl)})"
+          .as[Query[Link]]
       }
     }.map(_.headOption).mapError { ex =>
       DatabaseError("Error during link update", Some(ex))
+    }
+
+  def getAllByUserEmail(email: String): Task[List[Link]] =
+    run {
+      querySchema[Link]("links").filter(_.userEmail == lift(email))
+    }.mapError { ex =>
+      DatabaseError("Error while fetching user links", Some(ex))
+    }
+
+  def deleteByShortUrlAndUserEmail(
+      shortUrl: String,
+      email: String
+  ): Task[Option[Boolean]] =
+    run {
+      querySchema[Link]("links")
+        .filter(l => l.shortUrl == lift(shortUrl) && l.userEmail == lift(email))
+        .delete
+    }.map {
+      case 0 => Some(false)
+      case _ => Some(true)
+    }.mapError { ex =>
+      DatabaseError("Error during user-specific link deletion", Some(ex))
     }
 }
 
