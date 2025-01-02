@@ -18,7 +18,8 @@ final case class UsersListODTO(
 final case class UserFullODTO(
     email: String,
     password: String,
-    createdAt: Instant
+    createdAt: Instant,
+    isAdmin: Boolean
 ) extends OutputDTO
 
 object UserODTO {
@@ -34,5 +35,5 @@ object UsersListODTO {
 
 object UserFullODTO {
   def toDTO(user: User): UserFullODTO =
-    UserFullODTO(user.email, user.password, user.createdAt)
+    UserFullODTO(user.email, user.password, user.createdAt, user.isAdmin)
 }

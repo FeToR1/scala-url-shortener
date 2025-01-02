@@ -2,18 +2,18 @@ CREATE TABLE IF NOT EXISTS users
 (
     email      VARCHAR(255) PRIMARY KEY,
     password   VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP    NOT NULL,
+    isAdmin    BOOLEAN      NOT NULL
 );
 
 
 CREATE TABLE IF NOT EXISTS links
 (
     short_url    TEXT PRIMARY KEY,
-    user_email   VARCHAR(255),
-    original_url TEXT NOT NULL,
-    clicks_count INT       DEFAULT 0,
-    created_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    -- мне кажется, стоит использовать default вместо NOT NULL, даже если это поле не может быть пустым
+    user_email   VARCHAR(255) NOT NULL,
+    original_url TEXT         NOT NULL,
+    clicks_count INT          NOT NULL,
+    created_at   TIMESTAMP    NOT NULL,
     CONSTRAINT fk_user_email FOREIGN KEY (user_email) REFERENCES users (email) ON DELETE CASCADE
 );
 
