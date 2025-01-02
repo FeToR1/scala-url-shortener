@@ -1,11 +1,10 @@
 package services
 
-import configuration.AuthConfig
-import domain.utils.PasswordEncoder
 import domain.exceptions.ApiError.UnauthorizedError
 import domain.exceptions.RepositoryError.*
 import domain.models.input.*
 import domain.models.output.TokenODTO
+import domain.utils.PasswordEncoder
 import zio.{Task, ZIO, ZLayer}
 
 final case class AuthServiceLive(
@@ -27,7 +26,7 @@ final case class AuthServiceLive(
         UnauthorizedError("Invalid password")
       ) unless passwordEncoder.matches(loginDTO.password, user.password)
 
-      token <- jwtService.generateToken(user.email)
+      token <- jwtService.generateToken(user.email, user.isAdmin)
     } yield TokenODTO(token)
   }
 
@@ -43,12 +42,15 @@ final case class AuthServiceLive(
       hashedPassword = passwordEncoder.encode(registerDTO.password)
       newUser = CreateUserIDTO(registerDTO.email, hashedPassword)
 
-      createdUser <- userService.createUser(newUser)
-      _ <- ZIO.fail(
-        DatabaseError("Failed to create user")
-      ) when createdUser.isEmpty
+      createdUserOpt <- userService.createUser(newUser)
+      createdUser <- ZIO
+        .fromOption(createdUserOpt)
+        .mapError(_ => DatabaseError("Failed to create user"))
 
-      token <- jwtService.generateToken(createdUser.get.email)
+      token <- jwtService.generateToken(
+        createdUser.email,
+        false // new users are not admins
+      )
     } yield TokenODTO(token)
   }
 }
