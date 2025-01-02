@@ -26,7 +26,7 @@ final case class LinkServiceLive(
     for {
       shortUrl <- shortener.generateShortUrl()
       newLink <- repository.create(
-        Link.fromDTO(dto).copy(userEmail = email)
+        Link.fromDTO(dto).copy(userEmail = email, shortUrl = shortUrl)
       )
     } yield newLink.map(LinkODTO.toDTO)
 
@@ -54,7 +54,7 @@ final case class LinkServiceLive(
       dto: GetLinkIDTO
   ): Task[Option[OriginalUrlODTO]] =
     repository
-      .get(dto.shortUrl)
+      .getAndIncrementClickCount(dto.shortUrl)
       .map(_.map(link => OriginalUrlODTO(link.originalUrl)))
 
   override def getAllLinks: Task[LinksListODTO] =
