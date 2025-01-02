@@ -6,13 +6,15 @@ trait BaseDTO
 trait OutputDTO extends BaseDTO
 trait InputDTO extends BaseDTO
 
-trait UserIDTO extends InputDTO {
-  def email: String
-  def password: String
-}
+trait UserIDTO extends InputDTO
 
-trait LinkIDTO extends InputDTO {
-  def userEmail: String
-  def originalUrl: String
-  def shortUrl: String
-}
+abstract class UserIDTOImpl(val email: String = "", val password: String = "")
+    extends UserIDTO
+
+trait LinkIDTO extends InputDTO
+
+abstract class LinkIDTOImpl(
+    val originalUrl: String = "",
+    val shortUrl: String = "",
+    val userEmail: String = ""
+) extends LinkIDTO
