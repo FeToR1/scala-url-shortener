@@ -9,7 +9,9 @@ final case class User(
     email: String,
     password: String,
     createdAt: Instant = Instant.now
-) extends BaseEntity {
-  def fromDTO(dto: UserIDTO): User =
+) extends BaseEntity
+
+object User {
+  def fromDTO(dto: UserIDTOImpl): User =
     User(dto.email, dto.password)
 }
