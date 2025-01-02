@@ -1,17 +1,15 @@
 package domain.models.input
 
-import domain.traits.{UserIDTO, UserIDTOImpl}
+import domain.traits.UserIDTOImpl
 import zio.json.{DeriveJsonDecoder, JsonDecoder}
 
-import java.time.Instant
-
 final case class CreateUserIDTO(
-    email: String,
-    password: String
+    override val email: String,
+    override val password: String
 ) extends UserIDTOImpl(email, password)
 
 final case class GetUserIDTO(
-    email: String
+    override val email: String
 ) extends UserIDTOImpl(email)
 
 object CreateUserIDTO {

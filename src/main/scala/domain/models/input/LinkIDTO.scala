@@ -6,15 +6,15 @@ import zio.json.{DeriveJsonDecoder, JsonDecoder}
 import java.time.Instant
 
 final case class CreateLinkIDTO(
-    originalUrl: String
+    override val originalUrl: String
 ) extends LinkIDTOImpl(originalUrl)
 
 final case class GetLinkIDTO(
-    shortUrl: String
+    override val shortUrl: String
 ) extends LinkIDTOImpl(shortUrl)
 
 final case class DeleteLinkIDTO(
-    shortUrl: String
+    override val shortUrl: String
 ) extends LinkIDTOImpl(shortUrl)
 
 object CreateLinkIDTO {

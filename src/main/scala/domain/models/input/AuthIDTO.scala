@@ -4,13 +4,13 @@ import domain.traits.{UserIDTO, UserIDTOImpl}
 import zio.json.{DeriveJsonDecoder, JsonDecoder}
 
 final case class RegisterUserIDTO(
-    email: String,
-    password: String
+    override val email: String,
+    override val password: String
 ) extends UserIDTOImpl(email, password)
 
 final case class LoginUserIDTO(
-    email: String,
-    password: String
+    override val email: String,
+    override val password: String
 ) extends UserIDTOImpl(email, password)
 
 object RegisterUserIDTO {
