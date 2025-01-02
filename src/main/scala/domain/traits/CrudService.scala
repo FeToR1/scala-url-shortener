@@ -8,22 +8,22 @@ import zio.*
 import java.util.UUID
 
 trait LinkService {
-  def createWithEmail(dto: CreateLinkIDTO, email: String): Task[Option[LinkODTO]] // authorized
-  def deleteWithEmail(dto: DeleteLinkIDTO, email: String): Task[Option[DeleteODTO]] // authorized
-  def getAllWithEmail(email: String): Task[LinksListODTO] // authorized
-  def getWithEmail(dto: GetLinkIDTO, email: String): Task[Option[LinkODTO]] // authorized
+  def createLinkForUser(dto: CreateLinkIDTO, email: String): Task[Option[LinkODTO]] // authorized
+  def deleteLinkForUser(dto: DeleteLinkIDTO, email: String): Task[Option[DeleteODTO]] // authorized
+  def getAllLinksForUser(email: String): Task[LinksListODTO] // authorized
+  def getLinkForUser(dto: GetLinkIDTO, email: String): Task[Option[LinkODTO]] // authorized
   
   def getOriginalUrl(dto: GetLinkIDTO): Task[Option[OriginalUrlODTO]] // any
   
-  def getAll: Task[LinksListODTO] // admin
+  def getAllLinks: Task[LinksListODTO] // admin
 }
 
 trait UserService {
-  def deleteWithEmail(email: String): Task[Option[DeleteODTO]] // authorized
-  def getWithEmail(email: String): Task[Option[UserODTO]] // authorized
+  def deleteUserByEmail(email: String): Task[Option[DeleteODTO]] // authorized
+  def getUserByEmail(email: String): Task[Option[UserODTO]] // authorized
   
-  def create(dto: CreateUserIDTO): Task[Option[UserODTO]] // any (not in controllers)
+  def createUser(dto: CreateUserIDTO): Task[Option[UserODTO]] // any (not in controllers)
   
-  def get(dto: GetUserIDTO): Task[Option[UserFullODTO]] // admin
-  def getAll: Task[UsersListODTO] // admin
+  def getUserDetails(dto: GetUserIDTO): Task[Option[UserFullODTO]] // admin
+  def getAllUsers: Task[UsersListODTO] // admin
 }
