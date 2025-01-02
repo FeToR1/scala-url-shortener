@@ -31,7 +31,7 @@ final case class ApiHandlerAspects(
               subject <- ZIO
                 .fromOption(subjectOpt)
                 .orElseFail(ErrorResponse.claimNotFound)
-              userOpt <- userService.get(GetUserIDTO(subject))
+              userOpt <- userService.getUserDetails(GetUserIDTO(subject))
               user <- ZIO
                 .fromOption(userOpt)
                 .orElseFail(ErrorResponse.unauthorized)

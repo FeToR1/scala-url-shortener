@@ -18,7 +18,7 @@ final case class AuthServiceLive(
       loginDTO: LoginUserIDTO
   ): Task[TokenODTO] = {
     for {
-      userOption <- userService.get(GetUserIDTO(loginDTO.email))
+      userOption <- userService.getUserDetails(GetUserIDTO(loginDTO.email))
       user <- ZIO
         .fromOption(userOption)
         .mapError(_ => NotFoundError("User not found"))
@@ -35,7 +35,7 @@ final case class AuthServiceLive(
       registerDTO: RegisterUserIDTO
   ): Task[TokenODTO] = {
     for {
-      userOption <- userService.get(GetUserIDTO(registerDTO.email))
+      userOption <- userService.getUserDetails(GetUserIDTO(registerDTO.email))
       _ <- ZIO.fail(
         DuplicateKeyError("User already exists")
       ) when userOption.isDefined
@@ -43,7 +43,7 @@ final case class AuthServiceLive(
       hashedPassword = passwordEncoder.encode(registerDTO.password)
       newUser = CreateUserIDTO(registerDTO.email, hashedPassword)
 
-      createdUser <- userService.create(newUser)
+      createdUser <- userService.createUser(newUser)
       _ <- ZIO.fail(
         DatabaseError("Failed to create user")
       ) when createdUser.isEmpty

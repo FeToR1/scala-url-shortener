@@ -21,7 +21,7 @@ final case class LinkApi(
             userEmail <- ZIO.service[String]
             createLinkDto <- request.parseRequest[CreateLinkIDTO]
             response <- linkService
-              .createWithEmail(createLinkDto, userEmail)
+              .createLinkForUser(createLinkDto, userEmail)
               .toJsonResponse
           } yield response).handleErrors
         },
@@ -30,7 +30,7 @@ final case class LinkApi(
         handler { (request: Request) =>
           (for {
             userEmail <- ZIO.service[String]
-            response <- linkService.getAllWithEmail(userEmail).toJsonResponse
+            response <- linkService.getAllLinksForUser(userEmail).toJsonResponse
           } yield response).handleErrors
         },
       // GET /links
@@ -39,7 +39,7 @@ final case class LinkApi(
           (for {
             userEmail <- ZIO.service[String]
             getLinkDto <- request.parseRequest[GetLinkIDTO]
-            response <- linkService.getAllWithEmail(userEmail).toJsonResponse
+            response <- linkService.getAllLinksForUser(userEmail).toJsonResponse
           } yield response).handleErrors
         },
       
@@ -50,7 +50,7 @@ final case class LinkApi(
             userEmail <- ZIO.service[String]
             deleteLinkDto <- request.parseRequest[DeleteLinkIDTO]
             response <- linkService
-              .deleteWithEmail(deleteLinkDto, userEmail)
+              .deleteLinkForUser(deleteLinkDto, userEmail)
               .toJsonResponse
           } yield response).handleErrors
         }
