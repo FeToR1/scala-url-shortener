@@ -1,6 +1,7 @@
 package api
 
 import domain.models.input.GetUserIDTO
+import domain.models.output.UserFullODTO
 import services.{JwtServiceLive, UserServiceLive}
 import zio.http.*
 import zio.{ZIO, ZLayer}
@@ -9,6 +10,22 @@ final case class ApiHandlerAspects(
     jwtService: JwtServiceLive,
     userService: UserServiceLive
 ) {
+
+  private def validateTokenAndExtractUser(
+      token: String
+  ): ZIO[Any, Throwable | zio.http.Response, (String, UserFullODTO)] =
+    for {
+      isExpired <- jwtService.isTokenExpired(token)
+      _ <- ZIO.fail(ErrorResponse.tokenExpired) when isExpired
+      subjectOpt <- jwtService.getSubjectClaim(token)
+      subject <- ZIO
+        .fromOption(subjectOpt)
+        .orElseFail(ErrorResponse.claimNotFound)
+      userOpt <- userService.getUserDetails(GetUserIDTO(subject))
+      user <- ZIO
+        .fromOption(userOpt)
+        .orElseFail(ErrorResponse.unauthorized)
+    } yield (subject, user)
 
   val requireContentType: HandlerAspect[Any, Unit] =
     HandlerAspect
@@ -24,18 +41,8 @@ final case class ApiHandlerAspects(
       Handler.fromFunctionZIO[Request] { request =>
         request.header(Header.Authorization) match {
           case Some(Header.Authorization.Bearer(token)) =>
-            (for {
-              isExpired <- jwtService.isTokenExpired(token.value.mkString)
-              _ <- ZIO.fail(ErrorResponse.tokenExpired) when isExpired
-              subjectOpt <- jwtService.getSubjectClaim(token.value.mkString)
-              subject <- ZIO
-                .fromOption(subjectOpt)
-                .orElseFail(ErrorResponse.claimNotFound)
-              userOpt <- userService.getUserDetails(GetUserIDTO(subject))
-              user <- ZIO
-                .fromOption(userOpt)
-                .orElseFail(ErrorResponse.unauthorized)
-            } yield (request, subject))
+            validateTokenAndExtractUser(token.value.mkString)
+              .map { case (subject, _) => (request, subject) }
               .mapError(_ => ErrorResponse.unauthorized)
 
           case _ =>
@@ -49,20 +56,11 @@ final case class ApiHandlerAspects(
       Handler.fromFunctionZIO[Request] { request =>
         request.header(Header.Authorization) match {
           case Some(Header.Authorization.Bearer(token)) =>
-            (for {
-              isExpired <- jwtService.isTokenExpired(token.value.mkString)
-              _ <- ZIO.fail(ErrorResponse.tokenExpired) when isExpired
-              subjectOpt <- jwtService.getSubjectClaim(token.value.mkString)
-              subject <- ZIO
-                .fromOption(subjectOpt)
-                .orElseFail(ErrorResponse.claimNotFound)
-              userOpt <- userService.getUserDetails(GetUserIDTO(subject))
-              user <- ZIO
-                .fromOption(userOpt)
-                .orElseFail(ErrorResponse.unauthorized)
-              isAdmin <- jwtService.isAdmin(token.value.mkString)
-              _ <- ZIO.fail(ErrorResponse.forbidden) when !isAdmin
-            } yield (request, ()))
+            validateTokenAndExtractUser(token.value.mkString)
+              .flatMap { case (_, user) =>
+                ZIO.fail(ErrorResponse.forbidden) unless user.isAdmin
+              }
+              .map(_ => (request, ()))
               .mapError(_ => ErrorResponse.forbidden)
 
           case _ =>
