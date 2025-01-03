@@ -34,6 +34,7 @@ object UsersListODTO {
 }
 
 object UserFullODTO {
+  given JsonEncoder[UserFullODTO] = DeriveJsonEncoder.gen[UserFullODTO]
   def toDTO(user: User): UserFullODTO =
     UserFullODTO(user.email, user.password, user.createdAt, user.isAdmin)
 }

@@ -1,11 +1,10 @@
 package api
 
 import domain.models.*
-import domain.models.input.{GetLinkIDTO, LoginUserIDTO, RegisterUserIDTO}
+import domain.models.input.GetLinkIDTO
 import services.LinkServiceLive
 import zio.*
 import zio.http.*
-import zio.http.Charsets.Http
 
 final case class ShortLinkApi(
     apiAspects: ApiHandlerAspects,
