@@ -55,6 +55,6 @@ final case class LinkApi(
 }
 
 object LinkApi {
-  val layer: ZLayer[LinkServiceLive with ApiHandlerAspects, Nothing, LinkApi] =
+  val layer: ZLayer[LinkServiceLive & ApiHandlerAspects, Nothing, LinkApi] =
     ZLayer.fromFunction(LinkApi.apply)
 }
