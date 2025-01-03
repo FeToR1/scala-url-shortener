@@ -1,0 +1,53 @@
+package api
+
+import domain.models.*
+import domain.models.input.GetUserIDTO
+import services.{LinkServiceLive, UserServiceLive}
+import zio.*
+import zio.http.*
+
+final case class AdminApi(
+    linkService: LinkServiceLive,
+    apiAspects: ApiHandlerAspects,
+    userService: UserServiceLive
+) {
+
+  private val routesWithNoContent: Routes[Any, Response] = Routes(
+    // GET /admin/links/all
+    Method.GET / "admin" / "links" / "all" -> handler { (_: Request) =>
+      (for {
+        response <- linkService.getAllLinks
+      } yield response).toJsonResponse.handleErrors
+    },
+    // GET /admin/users/all
+    Method.GET / "admin" / "users" / "all" -> handler { (_: Request) =>
+      (for {
+        response <- userService.getAllUsers
+      } yield response).toJsonResponse.handleErrors
+    }
+  ) @@ apiAspects.requireAdmin
+
+  private val routesWithContent: Routes[Any, Response] =
+    Routes(
+      // GET /admin/users
+      Method.GET / "admin" / "users" -> handler { (request: Request) =>
+        request
+          .parseRequest[GetUserIDTO]
+          .flatMap(userService.getUserDetails)
+          .toJsonResponse
+          .handleErrors
+      }
+    ) @@ apiAspects.requireContentType
+
+  val routes: Routes[Any, Response] =
+    routesWithNoContent ++ routesWithContent
+}
+
+object AdminApi {
+  val layer: ZLayer[
+    LinkServiceLive & ApiHandlerAspects & UserServiceLive,
+    Nothing,
+    AdminApi
+  ] =
+    ZLayer.fromFunction(AdminApi.apply)
+}

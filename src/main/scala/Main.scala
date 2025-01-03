@@ -13,10 +13,11 @@ object Main extends ZIOAppDefault {
 
   private val server =
     for {
+      adminApi <- ZIO.service[AdminApi]
       linkApi <- ZIO.service[LinkApi]
       shortApi <- ZIO.service[ShortLinkApi]
       authApi <- ZIO.service[AuthApi]
-      allRoutes = linkApi.routes ++ authApi.routes ++ shortApi.routes
+      allRoutes = linkApi.routes ++ authApi.routes ++ shortApi.routes ++ adminApi.routes
       _ <- Server.serve(allRoutes)
     } yield ()
 
@@ -41,6 +42,7 @@ object Main extends ZIOAppDefault {
         JwtServiceLive.layer,
         AuthServiceLive.layer,
         // Api
+        AdminApi.layer,
         LinkApi.layer,
         AuthApi.layer,
         ApiHandlerAspects.layer,
