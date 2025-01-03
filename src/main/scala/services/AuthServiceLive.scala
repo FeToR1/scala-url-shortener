@@ -26,7 +26,7 @@ final case class AuthServiceLive(
         UnauthorizedError("Invalid password")
       ) unless passwordEncoder.matches(loginDTO.password, user.password)
 
-      token <- jwtService.generateToken(user.email, user.isAdmin)
+      token <- jwtService.generateToken(user.email)
     } yield TokenODTO(token)
   }
 
@@ -49,7 +49,6 @@ final case class AuthServiceLive(
 
       token <- jwtService.generateToken(
         createdUser.email,
-        false // new users are not admins
       )
     } yield TokenODTO(token)
   }

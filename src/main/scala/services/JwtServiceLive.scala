@@ -17,12 +17,10 @@ final case class JwtServiceLive(private val authConfig: AuthConfig) {
       userEmail: String,
       secretKey: String,
       expirationTime: Long,
-      isAdmin: Boolean
   ): String = {
     val claim = JwtClaim().issuedNow
       .expiresIn(expirationTime)
       .about(userEmail)
-      .+("isAdmin", isAdmin)
     JwtZIOJson.encode(claim, secretKey, JwtAlgorithm.HS512)
   }
 
@@ -34,9 +32,9 @@ final case class JwtServiceLive(private val authConfig: AuthConfig) {
     ZIO.succeed(JwtZIOJson.isValid(token))
   }
 
-  def generateToken(userEmail: String, isAdmin:Boolean): Task[String] = {
+  def generateToken(userEmail: String): Task[String] = {
     ZIO.succeed(
-      jwtEncode(userEmail, authConfig.secretKey, authConfig.expiration, isAdmin)
+      jwtEncode(userEmail, authConfig.secretKey, authConfig.expiration)
     )
   }
 
@@ -47,16 +45,6 @@ final case class JwtServiceLive(private val authConfig: AuthConfig) {
       .catchAll(_ => ZIO.succeed(None))
   }
 
-  def isAdmin(token: String): Task[Boolean] = {
-    ZIO
-      .fromTry(jwtDecode(token, authConfig.secretKey))
-      .flatMap(claim =>
-        ZIO
-          .fromEither(claim.content.fromJson[Map[String, Boolean]])
-          .map(_.getOrElse("isAdmin", false))
-      )
-      .catchAll(_ => ZIO.succeed(false))
-  }
 }
 
 object JwtServiceLive {
