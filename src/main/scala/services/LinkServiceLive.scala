@@ -2,17 +2,10 @@ package services
 
 import domain.models.*
 import domain.models.input.{CreateLinkIDTO, DeleteLinkIDTO, GetLinkIDTO}
-import domain.models.output.{
-  DeleteODTO,
-  LinkODTO,
-  LinksListODTO,
-  OriginalUrlODTO
-}
+import domain.models.output.{DeleteODTO, LinkODTO, LinksListODTO, OriginalUrlODTO}
 import domain.traits.*
 import domain.utils.ShortLinkGenerator
 import zio.*
-
-import java.util.UUID
 
 final case class LinkServiceLive(
     repository: LinkRepository,

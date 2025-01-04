@@ -1,11 +1,9 @@
 package domain.traits
 
 import domain.models.*
-import domain.models.input.{CreateLinkIDTO, CreateUserIDTO, DeleteLinkIDTO, GetLinkIDTO, GetUserIDTO}
-import domain.models.output.{DeleteODTO, LinkODTO, LinksListODTO, OriginalUrlODTO, UserFullODTO, UserODTO, UsersListODTO}
+import domain.models.input.*
+import domain.models.output.*
 import zio.*
-
-import java.util.UUID
 
 trait LinkService {
   def createLinkForUser(dto: CreateLinkIDTO, email: String): Task[Option[LinkODTO]] // authorized

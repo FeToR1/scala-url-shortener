@@ -1,9 +1,7 @@
 package domain.models.output
 
 import domain.traits.OutputDTO
-import zio.json.{DeriveJsonDecoder, DeriveJsonEncoder, JsonDecoder, JsonEncoder}
-
-import java.util.UUID
+import zio.json.{DeriveJsonEncoder, JsonEncoder}
 
 final case class TokenODTO(
     token: String

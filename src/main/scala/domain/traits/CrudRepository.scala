@@ -3,8 +3,6 @@ package domain.traits
 import domain.models.{Link, User}
 import zio.*
 
-import java.util.UUID
-
 trait CrudRepository[Entity <: BaseEntity] {
   inline final def identity[A]: A => A = a => a
   def create(entity: Entity): Task[Option[Entity]]

@@ -1,6 +1,6 @@
 package domain.models.input
 
-import domain.traits.{UserIDTO, UserIDTOImpl}
+import domain.traits.UserIDTOImpl
 import zio.json.{DeriveJsonDecoder, JsonDecoder}
 
 final case class RegisterUserIDTO(

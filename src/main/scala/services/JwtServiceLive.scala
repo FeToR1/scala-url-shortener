@@ -2,9 +2,7 @@ package services
 
 import configuration.AuthConfig
 import pdi.jwt.{JwtAlgorithm, JwtClaim, JwtZIOJson}
-import zio._
-
-import zio.json._
+import zio.*
 
 import java.time.Clock
 import scala.util.Try

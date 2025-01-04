@@ -1,8 +1,7 @@
 package domain.models
 
-import domain.traits.{BaseDTO, BaseEntity, LinkIDTO, LinkIDTOImpl}
+import domain.traits.{BaseEntity, LinkIDTOImpl}
 import zio.*
-import zio.json.{DeriveJsonDecoder, DeriveJsonEncoder, JsonDecoder, JsonEncoder}
 
 import java.time.Instant
 
