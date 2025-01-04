@@ -1,15 +1,10 @@
 package api
 
-import com.typesafe.config.ConfigFactory
-import configuration.AuthConfig
 import domain.exceptions.ApiError.{JsonDecodingError, RequestError}
 import domain.exceptions.{ApiError, RepositoryError, ShortenerError, UnknownError}
 import zio.http.*
-import zio.http.codec.PathCodec
 import zio.json.*
 import zio.{IO, URIO, ZIO}
-
-import java.util.UUID
 
 extension (request: Request)
   def parseRequest[A: JsonDecoder]: IO[RequestError | JsonDecodingError, A] =
