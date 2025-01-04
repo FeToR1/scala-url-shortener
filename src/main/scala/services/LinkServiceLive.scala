@@ -28,7 +28,7 @@ final case class LinkServiceLive(
       newLink <- repository.create(
         Link.fromDTO(dto).copy(userEmail = email, shortUrl = shortUrl)
       )
-    } yield newLink.map(LinkODTO.toDTO)
+    } yield newLink.map(LinkODTO.fromEntity)
 
   override def deleteLinkForUser(
       dto: DeleteLinkIDTO,
@@ -42,13 +42,13 @@ final case class LinkServiceLive(
   override def getAllLinksForUser(email: String): Task[LinksListODTO] =
     repository
       .getAllByUserEmail(email)
-      .map(links => LinksListODTO(links.map(LinkODTO.toDTO)))
+      .map(links => LinksListODTO(links.map(LinkODTO.fromEntity)))
 
   override def getLinkForUser(
       dto: GetLinkIDTO,
       email: String
   ): Task[Option[LinkODTO]] =
-    repository.get(dto.shortUrl).map(_.map(LinkODTO.toDTO))
+    repository.get(dto.shortUrl).map(_.map(LinkODTO.fromEntity))
 
   override def getOriginalUrl(
       dto: GetLinkIDTO
@@ -58,7 +58,7 @@ final case class LinkServiceLive(
       .map(_.map(link => OriginalUrlODTO(link.originalUrl)))
 
   override def getAllLinks: Task[LinksListODTO] =
-    repository.getAll.map(links => LinksListODTO(links.map(LinkODTO.toDTO)))
+    repository.getAll.map(links => LinksListODTO(links.map(LinkODTO.fromEntity)))
 
 }
 

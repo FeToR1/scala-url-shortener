@@ -13,7 +13,7 @@ final case class UserServiceLive(
   override def createUser(dto: CreateUserIDTO): Task[Option[UserODTO]] =
     for {
       userOpt <- repository.create(User.fromDTO(dto))
-    } yield userOpt.map(UserODTO.toDTO)
+    } yield userOpt.map(UserODTO.fromEntity)
 
   override def deleteUserByEmail(email: String): Task[Option[DeleteODTO]] =
     repository.delete(email).map {
@@ -24,15 +24,15 @@ final case class UserServiceLive(
   override def getUserByEmail(email: String): Task[Option[UserODTO]] =
     for {
       userOpt <- repository.get(email)
-    } yield userOpt.map(UserODTO.toDTO)
+    } yield userOpt.map(UserODTO.fromEntity)
 
   override def getUserDetails(dto: GetUserIDTO): Task[Option[UserFullODTO]] =
     for {
       userOpt <- repository.get(dto.email)
-    } yield userOpt.map(UserFullODTO.toDTO)
+    } yield userOpt.map(UserFullODTO.fromEntity)
 
   override def getAllUsers: Task[UsersListODTO] =
-    repository.getAll.map(users => UsersListODTO(users.map(UserODTO.toDTO)))
+    repository.getAll.map(users => UsersListODTO(users.map(UserODTO.fromEntity)))
 }
 
 object UserServiceLive {

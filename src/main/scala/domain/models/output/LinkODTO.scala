@@ -24,7 +24,7 @@ final case class LinksListODTO(
 
 object LinkODTO {
   given JsonEncoder[LinkODTO] = DeriveJsonEncoder.gen[LinkODTO]
-  def toDTO(link: Link): LinkODTO = LinkODTO(
+  def fromEntity(link: Link): LinkODTO = LinkODTO(
     link.userEmail,
     link.originalUrl,
     link.shortUrl,
@@ -34,12 +34,12 @@ object LinkODTO {
 }
 object LinksListODTO {
   given JsonEncoder[LinksListODTO] = DeriveJsonEncoder.gen[LinksListODTO]
-  def toDTO(links: List[Link]): LinksListODTO = LinksListODTO(
-    links.map(LinkODTO.toDTO)
+  def fromEntity(links: List[Link]): LinksListODTO = LinksListODTO(
+    links.map(LinkODTO.fromEntity)
   )
 }
 
 object OriginalUrlODTO {
   given JsonEncoder[OriginalUrlODTO] = DeriveJsonEncoder.gen[OriginalUrlODTO]
-  def toDTO(link: Link): OriginalUrlODTO = OriginalUrlODTO(link.originalUrl)
+  def fromEntity(link: Link): OriginalUrlODTO = OriginalUrlODTO(link.originalUrl)
 }

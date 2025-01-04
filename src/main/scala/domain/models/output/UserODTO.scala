@@ -24,17 +24,17 @@ final case class UserFullODTO(
 
 object UserODTO {
   given JsonEncoder[UserODTO] = DeriveJsonEncoder.gen[UserODTO]
-  def toDTO(user: User): UserODTO = UserODTO(user.email, user.createdAt)
+  def fromEntity(user: User): UserODTO = UserODTO(user.email, user.createdAt)
 }
 object UsersListODTO {
   given JsonEncoder[UsersListODTO] = DeriveJsonEncoder.gen[UsersListODTO]
-  def toDTO(users: List[User]): UsersListODTO = UsersListODTO(
-    users.map(UserODTO.toDTO)
+  def fromEntity(users: List[User]): UsersListODTO = UsersListODTO(
+    users.map(UserODTO.fromEntity)
   )
 }
 
 object UserFullODTO {
   given JsonEncoder[UserFullODTO] = DeriveJsonEncoder.gen[UserFullODTO]
-  def toDTO(user: User): UserFullODTO =
+  def fromEntity(user: User): UserFullODTO =
     UserFullODTO(user.email, user.password, user.createdAt, user.isAdmin)
 }
