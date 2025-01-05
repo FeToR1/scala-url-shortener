@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS users
     email      VARCHAR(255) PRIMARY KEY,
     password   VARCHAR(255) NOT NULL,
     created_at TIMESTAMP    NOT NULL,
-    isAdmin    BOOLEAN      NOT NULL
+    is_admin    BOOLEAN      NOT NULL
 );
 
 
