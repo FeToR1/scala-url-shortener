@@ -32,9 +32,10 @@ final case class LinkServiceLive(
 
       } yield newLink.map(LinkODTO.fromEntity)
 
-    tryCreateLink.catchSome({ case DuplicateKeyError(_) =>
-      shortener.incrementUrlLength *> tryCreateLink
-    })
+    tryCreateLink
+      .catchSome({ case DuplicateKeyError(_) =>
+        shortener.incrementUrlLength *> tryCreateLink // without retry (too long)
+      })
 
   override def deleteLinkForUser(
       dto: DeleteLinkIDTO,

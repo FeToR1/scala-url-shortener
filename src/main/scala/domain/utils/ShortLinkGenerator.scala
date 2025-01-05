@@ -4,7 +4,7 @@ import zio.{Task, ULayer, ZIO, ZLayer}
 
 import java.util.UUID
 
-final case class ShortLinkGenerator(private var urlLength: Int = 2) {
+final case class ShortLinkGenerator(private var urlLength: Int = 1) {
   def generateShortUrl: Task[String] = {
     ZIO.succeed(UUID.randomUUID().toString.take(urlLength))
   }
