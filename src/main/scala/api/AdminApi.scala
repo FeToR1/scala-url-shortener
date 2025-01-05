@@ -1,7 +1,7 @@
 package api
 
 import domain.models.*
-import domain.models.input.GetUserIDTO
+import domain.models.input.{CreateUserFullIDTO, GetUserIDTO}
 import services.{LinkServiceLive, UserServiceLive}
 import zio.*
 import zio.http.*
@@ -34,6 +34,14 @@ final case class AdminApi(
         request
           .parseRequest[GetUserIDTO]
           .flatMap(userService.getUserDetails)
+          .toJsonResponse
+          .handleErrors
+      },
+      // POST /admin/users
+      Method.POST / "admin" / "users" -> handler { (request: Request) =>
+        request
+          .parseRequest[CreateUserFullIDTO]
+          .flatMap(userService.createUserDetails)
           .toJsonResponse
           .handleErrors
       }
