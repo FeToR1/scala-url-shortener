@@ -8,10 +8,10 @@ final case class User(
     email: String,
     password: String,
     createdAt: Instant = Instant.now,
-    isAdmin: Boolean = false
+    isAdmin: Boolean
 ) extends BaseEntity
 
 object User {
   def fromDTO(dto: UserIDTOImpl): User =
-    User(dto.email, dto.password)
+    User(email = dto.email, password = dto.password, isAdmin = dto.isAdmin)
 }

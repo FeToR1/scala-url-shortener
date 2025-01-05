@@ -8,8 +8,11 @@ trait InputDTO extends BaseDTO
 
 trait UserIDTO extends InputDTO
 
-abstract class UserIDTOImpl(val email: String = "", val password: String = "")
-    extends UserIDTO
+abstract class UserIDTOImpl(
+    val email: String = "",
+    val password: String = "",
+    val isAdmin: Boolean = false
+) extends UserIDTO
 
 trait LinkIDTO extends InputDTO
 
