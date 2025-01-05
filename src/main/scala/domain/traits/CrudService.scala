@@ -24,4 +24,5 @@ trait UserService {
   
   def getUserDetails(dto: GetUserIDTO): Task[Option[UserFullODTO]] // admin
   def getAllUsers: Task[UsersListODTO] // admin
+  def createUserDetails(dto: CreateUserFullIDTO): Task[Option[UserFullODTO]] // admin
 }

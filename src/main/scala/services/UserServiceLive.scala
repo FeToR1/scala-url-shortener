@@ -1,7 +1,7 @@
 package services
 
 import domain.models.*
-import domain.models.input.{CreateUserIDTO, GetUserIDTO}
+import domain.models.input.{CreateUserFullIDTO, CreateUserIDTO, GetUserIDTO}
 import domain.models.output.{DeleteODTO, UserFullODTO, UserODTO, UsersListODTO}
 import domain.traits.*
 import zio.*
@@ -32,11 +32,19 @@ final case class UserServiceLive(
     } yield userOpt.map(UserFullODTO.fromEntity)
 
   override def getAllUsers: Task[UsersListODTO] =
-    repository.getAll.map(users => UsersListODTO(users.map(UserODTO.fromEntity)))
+    repository.getAll.map(users =>
+      UsersListODTO(users.map(UserFullODTO.fromEntity))
+    )
+
+  override def createUserDetails(
+      dto: CreateUserFullIDTO
+  ): Task[Option[UserFullODTO]] =
+    for {
+      userOpt <- repository.create(User.fromDTO(dto))
+    } yield userOpt.map(UserFullODTO.fromEntity)
 }
 
 object UserServiceLive {
   val layer: ZLayer[UserRepository, Nothing, UserServiceLive] =
     ZLayer.fromFunction(UserServiceLive.apply)
 }
-
