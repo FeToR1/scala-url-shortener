@@ -17,6 +17,6 @@ final case class DatabaseConfig(
 object DatabaseConfig {
 
   val layer: ZLayer[Any, Throwable, DataSource] =
-    Quill.DataSource.fromPrefix("db")
+    Quill.DataSource.fromPrefix("dbConf")
 
 }
