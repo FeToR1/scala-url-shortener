@@ -8,7 +8,7 @@ final case class AuthConfig(secretKey: String, expiration: Long)
 object AuthConfig {
   def load(config: Config = ConfigFactory.load()): AuthConfig = {
     val authConfig = config.getConfig("auth")
-    val secretKey = authConfig.getString("secretKey")
+    val secretKey = authConfig.getString("secret-key")
     val expiration = authConfig.getLong("expiration")
 
     AuthConfig(secretKey, expiration)
