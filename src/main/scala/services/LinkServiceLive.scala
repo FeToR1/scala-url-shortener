@@ -1,8 +1,15 @@
 package services
 
+import domain.exceptions.RepositoryError
+import domain.exceptions.RepositoryError.DuplicateKeyError
 import domain.models.*
 import domain.models.input.{CreateLinkIDTO, DeleteLinkIDTO, GetLinkIDTO}
-import domain.models.output.{DeleteODTO, LinkODTO, LinksListODTO, OriginalUrlODTO}
+import domain.models.output.{
+  DeleteODTO,
+  LinkODTO,
+  LinksListODTO,
+  OriginalUrlODTO
+}
 import domain.traits.*
 import domain.utils.ShortLinkGenerator
 import zio.*
@@ -16,12 +23,18 @@ final case class LinkServiceLive(
       dto: CreateLinkIDTO,
       email: String
   ): Task[Option[LinkODTO]] =
-    for {
-      shortUrl <- shortener.generateShortUrl()
-      newLink <- repository.create(
-        Link.fromDTO(dto).copy(userEmail = email, shortUrl = shortUrl)
-      )
-    } yield newLink.map(LinkODTO.fromEntity)
+    def tryCreateLink: Task[Option[LinkODTO]] =
+      for {
+        shortUrl <- shortener.generateShortUrl
+        newLink <- repository.create(
+          Link.fromDTO(dto).copy(userEmail = email, shortUrl = shortUrl)
+        )
+
+      } yield newLink.map(LinkODTO.fromEntity)
+
+    tryCreateLink.catchSome({ case DuplicateKeyError(_) =>
+      shortener.incrementUrlLength *> tryCreateLink
+    })
 
   override def deleteLinkForUser(
       dto: DeleteLinkIDTO,
@@ -51,7 +64,9 @@ final case class LinkServiceLive(
       .map(_.map(link => OriginalUrlODTO(link.originalUrl)))
 
   override def getAllLinks: Task[LinksListODTO] =
-    repository.getAll.map(links => LinksListODTO(links.map(LinkODTO.fromEntity)))
+    repository.getAll.map(links =>
+      LinksListODTO(links.map(LinkODTO.fromEntity))
+    )
 
 }
 
