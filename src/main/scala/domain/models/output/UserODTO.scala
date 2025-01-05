@@ -12,7 +12,7 @@ final case class UserODTO(
 ) extends OutputDTO
 
 final case class UsersListODTO(
-    users: List[UserODTO]
+    users: List[UserFullODTO]
 ) extends OutputDTO
 
 final case class UserFullODTO(
@@ -29,7 +29,7 @@ object UserODTO {
 object UsersListODTO {
   given JsonEncoder[UsersListODTO] = DeriveJsonEncoder.gen[UsersListODTO]
   def fromEntity(users: List[User]): UsersListODTO = UsersListODTO(
-    users.map(UserODTO.fromEntity)
+    users.map(UserFullODTO.fromEntity)
   )
 }
 
