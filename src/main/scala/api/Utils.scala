@@ -35,7 +35,11 @@ extension [R](effect: URIO[R, String])
 
 extension [R, E, A: JsonEncoder](effect: ZIO[R, E, A])
   def toJsonResponse: ZIO[R, E, Response] =
-    effect.map(x => Response.json(x.toJson))
+    effect.flatMap({
+      case None => ZIO.succeed(ErrorResponse.notFound)
+      case value =>
+        ZIO.succeed(Response.json(value.toJson))
+    })
 
 extension [R](effect: ZIO[R, Throwable, Response])
   def handleErrors: URIO[R, Response] = effect
