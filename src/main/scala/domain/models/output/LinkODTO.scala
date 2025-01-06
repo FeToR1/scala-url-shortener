@@ -1,9 +1,9 @@
 package domain.models.output
 
+import zio.schema.{DeriveSchema, Schema}
+import zio.json.{DeriveJsonEncoder, JsonEncoder}
 import domain.models.Link
 import domain.traits.OutputDTO
-import zio.json.{DeriveJsonEncoder, JsonEncoder}
-
 import java.time.Instant
 
 final case class LinkODTO(
@@ -24,6 +24,8 @@ final case class LinksListODTO(
 
 object LinkODTO {
   given JsonEncoder[LinkODTO] = DeriveJsonEncoder.gen[LinkODTO]
+  given Schema[LinkODTO] = DeriveSchema.gen[LinkODTO]
+
   def fromEntity(link: Link): LinkODTO = LinkODTO(
     link.userEmail,
     link.originalUrl,
@@ -32,8 +34,11 @@ object LinkODTO {
     link.clicksCount
   )
 }
+
 object LinksListODTO {
   given JsonEncoder[LinksListODTO] = DeriveJsonEncoder.gen[LinksListODTO]
+  given Schema[LinksListODTO] = DeriveSchema.gen[LinksListODTO]
+
   def fromEntity(links: List[Link]): LinksListODTO = LinksListODTO(
     links.map(LinkODTO.fromEntity)
   )
@@ -41,5 +46,9 @@ object LinksListODTO {
 
 object OriginalUrlODTO {
   given JsonEncoder[OriginalUrlODTO] = DeriveJsonEncoder.gen[OriginalUrlODTO]
-  def fromEntity(link: Link): OriginalUrlODTO = OriginalUrlODTO(link.originalUrl)
+  given Schema[OriginalUrlODTO] = DeriveSchema.gen[OriginalUrlODTO]
+
+  def fromEntity(link: Link): OriginalUrlODTO = OriginalUrlODTO(
+    link.originalUrl
+  )
 }

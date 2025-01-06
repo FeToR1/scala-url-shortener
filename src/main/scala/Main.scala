@@ -1,6 +1,7 @@
 import api.*
+import api.endpoints.*
 import configuration.*
-import domain.utils.{BCryptPasswordEncoder, ShortLinkGenerator}
+import domain.utils.*
 import domain.traits.*
 import services.*
 import repositories.*
@@ -8,8 +9,19 @@ import zio.*
 import zio.http.*
 import io.getquill.*
 import io.getquill.jdbczio.Quill
+import zio.http.endpoint.openapi.{OpenAPIGen, SwaggerUI}
 
 object Main extends ZIOAppDefault {
+
+  private val allEndpoints =
+    AuthEndpoints.endpoints ++ AdminEndpoints.endpoints ++ 
+      LinkEndpoints.endpoints ++ ShortLinkEndpoints.endpoints
+  private val openAPI = OpenAPIGen.fromEndpoints(
+    title = "Link shortener API",
+    version = "1.0",
+    allEndpoints
+  )
+  private val swaggerRoutes = SwaggerUI.routes("docs", openAPI)
 
   private val server =
     for {
@@ -19,7 +31,7 @@ object Main extends ZIOAppDefault {
       authApi <- ZIO.service[AuthApi]
       allRoutes =
         linkApi.routes ++ authApi.routes ++ shortApi.routes ++ adminApi.routes
-      _ <- Server.serve(allRoutes)
+      _ <- Server.serve(allRoutes ++ swaggerRoutes)
     } yield ()
 
   def run: ZIO[Any, Throwable, Unit] =

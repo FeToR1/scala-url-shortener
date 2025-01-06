@@ -1,9 +1,9 @@
 package domain.models.input
-
 import domain.traits.UserIDTOImpl
-import domain.utils.Validator
-import domain.utils.Validators._
+import zio.schema.{DeriveSchema, Schema}
 import zio.json.{DeriveJsonDecoder, JsonDecoder}
+import domain.utils.Validator
+import domain.utils.Validators.*
 
 final case class CreateUserIDTO(
     override val email: String,
@@ -22,6 +22,7 @@ final case class CreateUserFullIDTO(
 
 object CreateUserIDTO {
   given JsonDecoder[CreateUserIDTO] = DeriveJsonDecoder.gen[CreateUserIDTO]
+  given Schema[CreateUserIDTO] = DeriveSchema.gen[CreateUserIDTO]
 
   given Validator[CreateUserIDTO] with
     def validate(dto: CreateUserIDTO): List[String] =
@@ -30,6 +31,7 @@ object CreateUserIDTO {
 
 object GetUserIDTO {
   given JsonDecoder[GetUserIDTO] = DeriveJsonDecoder.gen[GetUserIDTO]
+  given Schema[GetUserIDTO] = DeriveSchema.gen[GetUserIDTO]
 
   given Validator[GetUserIDTO] with
     def validate(dto: GetUserIDTO): List[String] =
@@ -39,9 +41,9 @@ object GetUserIDTO {
 object CreateUserFullIDTO {
   given JsonDecoder[CreateUserFullIDTO] =
     DeriveJsonDecoder.gen[CreateUserFullIDTO]
+  given Schema[CreateUserFullIDTO] = DeriveSchema.gen[CreateUserFullIDTO]
 
   given Validator[CreateUserFullIDTO] with
     def validate(dto: CreateUserFullIDTO): List[String] =
       validEmail(dto.email) ++ validPassword(dto.password)
-
 }

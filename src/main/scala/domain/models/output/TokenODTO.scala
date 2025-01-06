@@ -1,6 +1,7 @@
 package domain.models.output
 
 import domain.traits.OutputDTO
+import zio.schema.{Schema, DeriveSchema}
 import zio.json.{DeriveJsonEncoder, JsonEncoder}
 
 final case class TokenODTO(
@@ -9,5 +10,6 @@ final case class TokenODTO(
 
 object TokenODTO {
   given JsonEncoder[TokenODTO] = DeriveJsonEncoder.gen[TokenODTO]
+  given Schema[TokenODTO] = DeriveSchema.gen[TokenODTO]
 }
  
