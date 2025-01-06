@@ -14,7 +14,7 @@ final case class JwtServiceLive(private val authConfig: AuthConfig) {
   private def jwtEncode(
       userEmail: String,
       secretKey: String,
-      expirationTime: Long,
+      expirationTime: Long
   ): String = {
     val claim = JwtClaim().issuedNow
       .expiresIn(expirationTime)
@@ -26,8 +26,11 @@ final case class JwtServiceLive(private val authConfig: AuthConfig) {
     JwtZIOJson.decode(token, secretKey, Seq(JwtAlgorithm.HS512))
   }
 
-  def isTokenExpired(token: String): Task[Boolean] = { // todo: is expired?
-    ZIO.succeed(JwtZIOJson.isValid(token))
+  def isTokenValid(token: String): Task[Boolean] = {
+    // checks if the token is valid and expiration
+    ZIO.fromTry(jwtDecode(token, authConfig.secretKey))
+      .map(_.isValid)
+      .catchAll(_ => ZIO.succeed(false))
   }
 
   def generateToken(userEmail: String): Task[String] = {

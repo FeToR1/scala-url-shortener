@@ -15,8 +15,8 @@ final case class ApiHandlerAspects(
       token: String
   ): ZIO[Any, Throwable | zio.http.Response, (String, UserFullODTO)] =
     for {
-      isExpired <- jwtService.isTokenExpired(token)
-      _ <- ZIO.fail(ErrorResponse.tokenExpired) when isExpired
+      isValid <- jwtService.isTokenValid(token)
+      _ <- ZIO.fail(ErrorResponse.tokenExpired) unless isValid
       subjectOpt <- jwtService.getSubjectClaim(token)
       subject <- ZIO
         .fromOption(subjectOpt)
