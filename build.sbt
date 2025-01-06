@@ -5,7 +5,6 @@ lazy val root = (project in file("."))
   .settings(
     name := "link-shortener",
     libraryDependencies ++= Seq(
-      
       // ZIO Libraries
       "dev.zio" %% "zio" % "2.1.13",
       "dev.zio" %% "zio-config-magnolia" % "4.0.2",
