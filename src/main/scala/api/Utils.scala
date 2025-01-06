@@ -52,10 +52,9 @@ extension [R](effect: ZIO[R, Throwable, Response])
         ZIO.logError(err.cause.map(_.getMessage).getOrElse("")) *> ZIO.succeed(
           ErrorResponse.internalServerError
         )
-//      case err: ApiError.ValidationError =>
-//          ZIO.succeed()
-      case err: (ApiError.ValidationError | ApiError.RequestError |
-            ApiError.JsonDecodingError) =>
+      case err: ApiError.ValidationError =>
+        ZIO.succeed(ErrorResponse.validationError(Some(err.message)))
+      case err: (ApiError.RequestError | ApiError.JsonDecodingError) =>
         ZIO.succeed(ErrorResponse.badRequest)
       case err: ApiError.UnauthorizedError =>
         ZIO.succeed(ErrorResponse.unauthorized)
