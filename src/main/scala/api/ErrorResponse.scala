@@ -94,3 +94,13 @@ object ErrorResponse:
         ).toJson
       )
       .copy(status = Status.Forbidden)
+
+  def validationError(details: Option[String] = None): Response =
+    Response
+      .json(
+        DetailedErrorResponse(
+          "Incorrect input",
+          details
+        ).toJson
+      )
+      .copy(status = Status.BadRequest)
