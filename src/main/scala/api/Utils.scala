@@ -1,18 +1,34 @@
 package api
 
-import domain.exceptions.ApiError.{JsonDecodingError, RequestError}
-import domain.exceptions.{ApiError, RepositoryError, ShortenerError, UnknownError}
+import domain.exceptions
+import domain.exceptions.ApiError.{
+  JsonDecodingError,
+  RequestError,
+  ValidationError
+}
+import domain.exceptions.{
+  ApiError,
+  RepositoryError,
+  ShortenerError,
+  UnknownError
+}
+import domain.utils.Validator
 import zio.http.*
 import zio.json.*
 import zio.{IO, URIO, ZIO}
 
 extension (request: Request)
-  def parseRequest[A: JsonDecoder]: IO[RequestError | JsonDecodingError, A] =
+  def parseRequest[A: JsonDecoder: Validator]: IO[ApiError, A] =
     request.body.asString
       .mapError(err => RequestError(err.getMessage))
       .flatMap(input =>
         ZIO.fromEither(input.fromJson[A]).mapError(JsonDecodingError.apply)
       )
+      .flatMap { dto =>
+        val errors = summon[Validator[A]].validate(dto)
+        if (errors.isEmpty) ZIO.succeed(dto)
+        else ZIO.fail(ValidationError(errors.mkString(", ")))
+      }
 
 extension [R](effect: URIO[R, String])
   def toTextResponse: URIO[R, Response] = effect.map(Response.text(_))
@@ -36,7 +52,9 @@ extension [R](effect: ZIO[R, Throwable, Response])
         ZIO.logError(err.cause.map(_.getMessage).getOrElse("")) *> ZIO.succeed(
           ErrorResponse.internalServerError
         )
-      case err: (RepositoryError.ValidationError | ApiError.RequestError |
+//      case err: ApiError.ValidationError =>
+//          ZIO.succeed()
+      case err: (ApiError.ValidationError | ApiError.RequestError |
             ApiError.JsonDecodingError) =>
         ZIO.succeed(ErrorResponse.badRequest)
       case err: ApiError.UnauthorizedError =>
