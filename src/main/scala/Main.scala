@@ -14,8 +14,9 @@ import zio.http.endpoint.openapi.{OpenAPIGen, SwaggerUI}
 object Main extends ZIOAppDefault {
 
   private val allEndpoints =
-    AuthEndpoints.endpoints ++ AdminEndpoints.endpoints ++ 
+    AuthEndpoints.endpoints ++ AdminEndpoints.endpoints ++
       LinkEndpoints.endpoints ++ ShortLinkEndpoints.endpoints
+    
   private val openAPI = OpenAPIGen.fromEndpoints(
     title = "Link shortener API",
     version = "1.0",
