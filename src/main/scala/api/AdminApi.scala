@@ -24,19 +24,18 @@ final case class AdminApi(
       (for {
         response <- userService.getAllUsers
       } yield response).toJsonResponse.handleErrors
+    },
+    // GET /admin/users/:email
+    Method.GET / "admin" / "users" / string("email") -> handler {
+      (email: String, _: Request) =>
+        (for {
+          response <- userService.getUserDetails(GetUserIDTO(email))
+        } yield response).toJsonResponse.handleErrors
     }
   ) @@ apiAspects.requireAdmin
 
   private val routesWithContent: Routes[Any, Response] =
     Routes(
-      // GET /admin/users
-      Method.GET / "admin" / "users" -> handler { (request: Request) =>
-        request
-          .parseRequest[GetUserIDTO]
-          .flatMap(userService.getUserDetails)
-          .toJsonResponse
-          .handleErrors
-      },
       // POST /admin/users
       Method.POST / "admin" / "users" -> handler { (request: Request) =>
         request

@@ -13,16 +13,13 @@ final case class ShortLinkApi(
 
   val routes: Routes[Any, Response] =
     Routes(
-      // GET /short
-      Method.GET / "short" -> handler {
-        (request: Request) =>
-            request
-                .parseRequest[GetLinkIDTO]
-                .flatMap(linkService.getOriginalUrl)
-                .toJsonResponse
-                .handleErrors
+      // GET /short/:short_url
+      Method.GET / "short" / string("short_url") -> handler {
+        (short_url: String, _: Request) =>
+          val dto = GetLinkIDTO(short_url)
+          linkService.getOriginalUrl(dto).toJsonResponse.handleErrors
       }
-    ) @@ apiAspects.requireContentType
+    )
 }
 
 object ShortLinkApi {

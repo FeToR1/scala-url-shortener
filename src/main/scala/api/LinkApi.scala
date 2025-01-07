@@ -19,6 +19,22 @@ final case class LinkApi(
         userEmail <- ZIO.service[String]
         response <- linkService.getAllLinksForUser(userEmail)
       } yield response).toJsonResponse.handleErrors
+    },
+    // GET /links/:short_url
+    Method.GET / "links" / string("short_url") -> handler { (short_url: String, _: Request) =>
+      (for {
+        userEmail <- ZIO.service[String]
+        getLinkDto = GetLinkIDTO(short_url)
+        response <- linkService.getLinkForUser(getLinkDto, userEmail)
+      } yield response).toJsonResponse.handleErrors
+    },
+    // DELETE /links/:short_url
+    Method.DELETE / "links" / string("short_url") -> handler { (short_url: String, request: Request) =>
+      (for {
+        userEmail <- ZIO.service[String]
+        deleteLinkDto = DeleteLinkIDTO(short_url)
+        response <- linkService.deleteLinkForUser(deleteLinkDto, userEmail)
+      } yield response).toJsonResponse.handleErrors
     }
   ) @@ apiAspects.bearerAuthWithContext
 
@@ -32,23 +48,6 @@ final case class LinkApi(
       } yield response).toJsonResponse.handleErrors
     },
 
-    // GET /links
-    Method.GET / "links" -> handler { (request: Request) =>
-      (for {
-        userEmail <- ZIO.service[String]
-        getLinkDto <- request.parseRequest[GetLinkIDTO]
-        response <- linkService.getLinkForUser(getLinkDto, userEmail)
-      } yield response).toJsonResponse.handleErrors
-    },
-
-    // DELETE /links
-    Method.DELETE / "links" -> handler { (request: Request) =>
-      (for {
-        userEmail <- ZIO.service[String]
-        deleteLinkDto <- request.parseRequest[DeleteLinkIDTO]
-        response <- linkService.deleteLinkForUser(deleteLinkDto, userEmail)
-      } yield response).toJsonResponse.handleErrors
-    }
   ) @@ apiAspects.requireContentType @@ apiAspects.bearerAuthWithContext
 
   val routes: Routes[Any, Response] = routesWithNoContent ++ routesWithContent
