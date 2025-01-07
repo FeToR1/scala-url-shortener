@@ -48,7 +48,7 @@ final case class AuthServiceLive(
         .mapError(_ => DatabaseError("Failed to create user"))
 
       token <- jwtService.generateToken(
-        createdUser.email,
+        createdUser.email
       )
     } yield TokenODTO(token)
   }

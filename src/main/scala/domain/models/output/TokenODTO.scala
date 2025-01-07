@@ -12,4 +12,3 @@ object TokenODTO {
   given JsonEncoder[TokenODTO] = DeriveJsonEncoder.gen[TokenODTO]
   given Schema[TokenODTO] = DeriveSchema.gen[TokenODTO]
 }
- 

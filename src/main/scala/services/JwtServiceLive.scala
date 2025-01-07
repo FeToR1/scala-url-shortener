@@ -28,7 +28,8 @@ final case class JwtServiceLive(private val authConfig: AuthConfig) {
 
   def isTokenValid(token: String): Task[Boolean] = {
     // checks if the token is valid and expiration
-    ZIO.fromTry(jwtDecode(token, authConfig.secretKey))
+    ZIO
+      .fromTry(jwtDecode(token, authConfig.secretKey))
       .map(_.isValid)
       .catchAll(_ => ZIO.succeed(false))
   }

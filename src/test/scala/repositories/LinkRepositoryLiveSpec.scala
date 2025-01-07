@@ -1,10 +1,11 @@
 package repositories
 
-import configuration.DatabaseConfig
+import configuration.{DatabaseConfig, DatabaseMigration}
 import domain.models.Link
 import domain.traits.LinkRepository
 import io.getquill.SnakeCase
 import io.getquill.jdbczio.Quill
+import repositories.TestContainerLayers.{containerLayer, dataSourceLayer}
 import zio.*
 import zio.test.*
 import zio.test.Assertion.{equalTo, isFalse, isGreaterThanEqualTo, isTrue}
@@ -34,7 +35,7 @@ object LinkRepositoryLiveSpec extends ZIOSpecDefault {
     UUID.randomUUID().toString
   )
 
-  override def spec: Spec[TestEnvironment, Any] =
+  override def spec: Spec[TestEnvironment, Any] = {
     suite("LinkRepository Tests")(
       test("should create a link") {
         for {
@@ -104,10 +105,12 @@ object LinkRepositoryLiveSpec extends ZIOSpecDefault {
         } yield assert(l2.get)(isTrue)
           && assert(l3.get)(isTrue)
       }
-    )
-      .provide(
-        linkRepositoryLayer,
-        Quill.Postgres.fromNamingStrategy(SnakeCase),
-        DatabaseConfig.layer
-      ) @@ sequential
+    ) @@ sequential @@ beforeAll(DatabaseMigration.reset)
+  }.provideShared(
+    containerLayer,
+    dataSourceLayer,
+    linkRepositoryLayer,
+    Quill.Postgres.fromNamingStrategy(SnakeCase),
+    DatabaseMigration.layer
+  )
 }

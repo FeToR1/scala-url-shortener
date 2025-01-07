@@ -29,8 +29,8 @@ object Main extends ZIOAppDefault {
       .provide(
         Server.default,
         // Configuration
+        DatabaseMigration.layer,
         AdminConfig.layer,
-        ApplicationConfig.layer,
         AuthConfig.layer,
         DatabaseConfig.layer,
         Quill.Postgres.fromNamingStrategy(SnakeCase),

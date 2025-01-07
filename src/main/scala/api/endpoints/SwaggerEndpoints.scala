@@ -1,4 +1,9 @@
-import api.endpoints.{AdminEndpoints, AuthEndpoints, LinkEndpoints, ShortLinkEndpoints}
+import api.endpoints.{
+  AdminEndpoints,
+  AuthEndpoints,
+  LinkEndpoints,
+  ShortLinkEndpoints
+}
 import zio.ZLayer
 import zio.http.codec.Doc
 import zio.http.endpoint.openapi.OpenAPI.SecurityScheme.SecurityRequirement

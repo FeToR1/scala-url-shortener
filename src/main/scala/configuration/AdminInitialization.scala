@@ -35,9 +35,13 @@ object AdminInitialization {
       case RepositoryError.DuplicateKeyError(message) =>
         ZIO.logInfo(s"Admin with email $email already exists: $message").unit
       case RepositoryError.DatabaseError(message, _) =>
-        ZIO.logWarning(s"Database error while creating admin $email: $message") *> ZIO.fail(new Exception(message))
+        ZIO.logWarning(
+          s"Database error while creating admin $email: $message"
+        ) *> ZIO.fail(new Exception(message))
       case error: Throwable =>
-        ZIO.logWarning(s"Unexpected error while creating admin $email: $error") *> ZIO.fail(error)
+        ZIO.logWarning(
+          s"Unexpected error while creating admin $email: $error"
+        ) *> ZIO.fail(error)
     }
   }
 }

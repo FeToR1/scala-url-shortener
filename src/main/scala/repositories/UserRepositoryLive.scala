@@ -51,7 +51,7 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
         Some(ex)
       )
     }
-  
+
 }
 
 object UserRepositoryLive {
