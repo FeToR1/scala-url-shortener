@@ -9,14 +9,17 @@ object TestContainerLayers {
 
   val containerLayer: TaskLayer[PostgreSQLContainer] = ZLayer.scoped(
     ZIO.acquireRelease {
-      ZIO.attempt {
-        val imageName = "postgres:16-alpine"
-        val c = new PostgreSQLContainer(
-          dockerImageNameOverride = Option(imageName).map(DockerImageName.parse)
-        )
-        c.start()
-        c
-      }
+      ZIO
+        .attempt {
+          val imageName = "postgres:16-alpine"
+          val c = new PostgreSQLContainer(
+            dockerImageNameOverride =
+              Option(imageName).map(DockerImageName.parse)
+          )
+          c.start()
+          c
+        }
+        .retry(Schedule.recurs(3)) // Retry up to 3 times on failure
     }(container => ZIO.attempt(container.stop()).orDie)
   )
 
@@ -30,5 +33,4 @@ object TestContainerLayers {
         ds
       }
     )
-
 }

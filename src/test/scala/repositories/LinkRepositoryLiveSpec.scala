@@ -1,6 +1,6 @@
 package repositories
 
-import configuration.{DatabaseConfig, DatabaseMigration}
+import configuration.DatabaseMigration
 import domain.models.Link
 import domain.traits.LinkRepository
 import io.getquill.SnakeCase
@@ -20,17 +20,17 @@ object LinkRepositoryLiveSpec extends ZIOSpecDefault {
     LinkRepositoryLive.layer
 
   val link1: Link = Link(
-    "admin1@example.com",
+    "test1@example.com",
     "https://example.com",
     UUID.randomUUID().toString
   )
   val link2: Link = Link(
-    "admin1@example.com",
+    "test1@example.com",
     "https://example.com",
     UUID.randomUUID().toString
   )
   val link3: Link = Link(
-    "admin2@example.com",
+    "test2@example.com",
     "https://example.com",
     UUID.randomUUID().toString
   )
@@ -67,9 +67,9 @@ object LinkRepositoryLiveSpec extends ZIOSpecDefault {
         for {
           linkRepository <- ZIO.service[LinkRepository]
           _ <- linkRepository.delete(link1.shortUrl)
-          links <- linkRepository.getAllByUserEmail("admin1@example.com")
+          links <- linkRepository.getAllByUserEmail("test1@example.com")
           l1 <- linkRepository.create(link1)
-          links2 <- linkRepository.getAllByUserEmail("admin1@example.com")
+          links2 <- linkRepository.getAllByUserEmail("test1@example.com")
         } yield assert(links.length)(equalTo(links2.length - 1))
       },
       test("should get and increment click count") {
@@ -84,7 +84,7 @@ object LinkRepositoryLiveSpec extends ZIOSpecDefault {
           linkRepository <- ZIO.service[LinkRepository]
           l1 <- linkRepository.deleteByShortUrlAndUserEmail(
             link1.shortUrl,
-            "admin1@example.com"
+            "test1@example.com"
           )
         } yield assert(l1.get)(isTrue)
       },
