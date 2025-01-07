@@ -15,26 +15,26 @@ object LinkEndpoints {
     Endpoint(
       RoutePattern.GET / "links" / "all" ?? Doc.p("Get all links for a user")
     )
-      .out[LinksListODTO]
       .header(HeaderCodec.authorization)
+      .out[LinksListODTO]
 
   // Endpoint: POST /links
   private val createLink =
     Endpoint(
       RoutePattern.POST / "links" ?? Doc.p("Create a new link for a user")
     )
+      .header(HeaderCodec.authorization)
       .in[CreateLinkIDTO]
       .out[LinkODTO]
-      .header(HeaderCodec.authorization)
 
   // Endpoint: GET /links
   private val getLink =
     Endpoint(
       RoutePattern.GET / "links" ?? Doc.p("Get a specific link for a user")
     )
+      .header(HeaderCodec.authorization)
       .in[GetLinkIDTO]
       .out[LinkODTO]
-      .header(HeaderCodec.authorization)
 
   // Endpoint: DELETE /links
   private val deleteLink =
@@ -43,9 +43,10 @@ object LinkEndpoints {
         "Delete a specific link for a user"
       )
     )
+      .header(HeaderCodec.authorization)
       .in[DeleteLinkIDTO]
       .out[DeleteODTO]
-      .header(HeaderCodec.authorization)
+      
 
   val endpoints =
     Seq(getAllLinks, createLink, getLink, deleteLink)

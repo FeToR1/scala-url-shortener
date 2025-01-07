@@ -4,8 +4,9 @@ import domain.models.input.{CreateUserFullIDTO, GetUserIDTO}
 import domain.models.output.{LinksListODTO, UserFullODTO, UsersListODTO}
 import zio.http.*
 import zio.http.codec.*
-import zio.http.codec.PathCodec._
+import zio.http.codec.PathCodec.*
 import zio.http.endpoint.*
+
 import zio.schema.DeriveSchema.gen
 
 object AdminEndpoints {
@@ -16,6 +17,7 @@ object AdminEndpoints {
         "Get all links for admin"
       )
     )
+      .header(HeaderCodec.authorization)
       .out[LinksListODTO]
 
   private val getAllUsers =
@@ -24,12 +26,14 @@ object AdminEndpoints {
         "Get all users for admin"
       )
     )
+      .header(HeaderCodec.authorization)
       .out[UsersListODTO]
 
   private val getUserDetails =
     Endpoint(
       RoutePattern.GET / "admin" / "users" ?? Doc.p("Get user details")
     )
+      .header(HeaderCodec.authorization)
       .in[GetUserIDTO]
       .out[UserFullODTO]
 
@@ -37,6 +41,7 @@ object AdminEndpoints {
     Endpoint(
       RoutePattern.POST / "admin" / "users" ?? Doc.p("Create a new user")
     )
+      .header(HeaderCodec.authorization)
       .in[CreateUserFullIDTO]
       .out[UserFullODTO]
 
