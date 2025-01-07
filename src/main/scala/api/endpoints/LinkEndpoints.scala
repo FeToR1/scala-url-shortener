@@ -4,8 +4,9 @@ import domain.models.input.{CreateLinkIDTO, DeleteLinkIDTO, GetLinkIDTO}
 import domain.models.output.{DeleteODTO, LinkODTO, LinksListODTO}
 import zio.http.*
 import zio.http.codec.*
-import zio.http.codec.PathCodec._
+import zio.http.codec.PathCodec.*
 import zio.http.endpoint.*
+import zio.http.endpoint.AuthType.Bearer
 import zio.schema.DeriveSchema.gen
 
 object LinkEndpoints {
@@ -15,7 +16,7 @@ object LinkEndpoints {
     Endpoint(
       RoutePattern.GET / "links" / "all" ?? Doc.p("Get all links for a user")
     )
-      .header(HeaderCodec.authorization)
+      .auth[Bearer](Bearer)
       .out[LinksListODTO]
       .tag("links")
 
@@ -24,7 +25,7 @@ object LinkEndpoints {
     Endpoint(
       RoutePattern.POST / "links" ?? Doc.p("Create a new link for a user")
     )
-      .header(HeaderCodec.authorization)
+      .auth[Bearer](Bearer)
       .in[CreateLinkIDTO]
       .out[LinkODTO]
       .tag("links")
@@ -36,7 +37,7 @@ object LinkEndpoints {
         "Get a specific link for a user"
       )
     )
-      .header(HeaderCodec.authorization)
+      .auth[Bearer](Bearer)
       .out[LinkODTO]
       .tag("links")
 
@@ -47,7 +48,7 @@ object LinkEndpoints {
         "Delete a specific link for a user"
       )
     )
-      .header(HeaderCodec.authorization)
+      .auth[Bearer](Bearer)
       .out[DeleteODTO]
       .tag("links")
 

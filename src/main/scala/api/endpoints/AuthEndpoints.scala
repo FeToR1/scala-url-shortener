@@ -27,6 +27,6 @@ object AuthEndpoints {
       .in[RegisterUserIDTO]
       .out[TokenODTO]
       .tag("auth")
-    
+
   val endpoints = Seq(login, register)
 }

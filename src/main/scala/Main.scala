@@ -1,28 +1,17 @@
+import SwaggerEndpoints.swaggerRoutes
 import api.*
-import api.endpoints.*
 import configuration.*
-import domain.utils.*
 import domain.traits.*
-import services.*
-import repositories.*
-import zio.*
-import zio.http.*
+import domain.utils.*
 import io.getquill.*
 import io.getquill.jdbczio.Quill
-import zio.http.endpoint.openapi.{OpenAPIGen, SwaggerUI}
+import repositories.*
+import services.*
+import zio.*
+import zio.http.*
+import zio.http.endpoint.openapi.OpenAPI
 
 object Main extends ZIOAppDefault {
-
-  private val allEndpoints =
-    AuthEndpoints.endpoints ++ AdminEndpoints.endpoints ++
-      LinkEndpoints.endpoints ++ ShortLinkEndpoints.endpoints
-    
-  private val openAPI = OpenAPIGen.fromEndpoints(
-    title = "Link shortener API",
-    version = "1.0",
-    allEndpoints
-  )
-  private val swaggerRoutes = SwaggerUI.routes("docs", openAPI)
 
   private val server =
     for {

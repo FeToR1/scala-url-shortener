@@ -6,7 +6,7 @@ import zio.http.*
 import zio.http.codec.*
 import zio.http.codec.PathCodec.*
 import zio.http.endpoint.*
-
+import zio.http.endpoint.AuthType.Bearer
 import zio.schema.DeriveSchema.gen
 
 object AdminEndpoints {
@@ -17,7 +17,7 @@ object AdminEndpoints {
         "Get all links for admin"
       )
     )
-      .header(HeaderCodec.authorization)
+      .auth[Bearer](Bearer)
       .out[LinksListODTO]
       .tag("admin")
 
@@ -27,7 +27,7 @@ object AdminEndpoints {
         "Get all users for admin"
       )
     )
-      .header(HeaderCodec.authorization)
+      .auth[Bearer](Bearer)
       .out[UsersListODTO]
       .tag("admin")
 
@@ -37,7 +37,7 @@ object AdminEndpoints {
         "Get user details"
       )
     )
-      .header(HeaderCodec.authorization)
+      .auth[Bearer](Bearer)
       .out[UserFullODTO]
       .tag("admin")
 
@@ -45,7 +45,7 @@ object AdminEndpoints {
     Endpoint(
       RoutePattern.POST / "admin" / "users" ?? Doc.p("Create a new user")
     )
-      .header(HeaderCodec.authorization)
+      .auth[Bearer](Bearer)
       .in[CreateUserFullIDTO]
       .out[UserFullODTO]
       .tag("admin")
