@@ -1,7 +1,6 @@
 package domain.models
 
 import domain.traits.{BaseEntity, LinkIDTOImpl}
-import zio.*
 
 import java.time.Instant
 
