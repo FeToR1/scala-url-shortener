@@ -1,10 +1,11 @@
 package repositories
 
-import configuration.DatabaseConfig
+import configuration.{DatabaseConfig, DatabaseMigration}
 import domain.models.{Link, User}
 import domain.traits.{LinkRepository, UserRepository}
 import io.getquill.SnakeCase
 import io.getquill.jdbczio.Quill
+import repositories.TestContainerLayers.{containerLayer, dataSourceLayer}
 import zio.*
 import zio.test.*
 import zio.test.Assertion.{equalTo, isFalse, isGreaterThanEqualTo, isTrue}
@@ -36,7 +37,7 @@ object UserRepositoryLiveSpec extends ZIOSpecDefault {
     isAdmin = false
   )
 
-  override def spec: Spec[TestEnvironment, Any] =
+  override def spec: Spec[TestEnvironment, Any] = {
     suite("UserRepository Tests")(
       test("should create a user") {
         for {
@@ -84,10 +85,13 @@ object UserRepositoryLiveSpec extends ZIOSpecDefault {
           && assert(u2.get)(isFalse)
           && assert(u3.get)(isFalse)
       }
-    ).provide(
-      userRepositoryLayer,
-      Quill.Postgres.fromNamingStrategy(SnakeCase),
-      DatabaseConfig.layer
-    ) @@ sequential
+    ) @@ sequential @@ beforeAll(DatabaseMigration.reset)
+  }.provideShared(
+    containerLayer,
+    dataSourceLayer,
+    userRepositoryLayer,
+    Quill.Postgres.fromNamingStrategy(SnakeCase),
+    DatabaseMigration.layer
+  )
 
 }
