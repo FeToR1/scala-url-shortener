@@ -17,6 +17,7 @@ object LinkEndpoints {
     )
       .header(HeaderCodec.authorization)
       .out[LinksListODTO]
+      .tag("links")
 
   // Endpoint: POST /links
   private val createLink =
@@ -26,27 +27,29 @@ object LinkEndpoints {
       .header(HeaderCodec.authorization)
       .in[CreateLinkIDTO]
       .out[LinkODTO]
+      .tag("links")
 
-  // Endpoint: GET /links
+  // Endpoint: GET /links/:short_url
   private val getLink =
     Endpoint(
-      RoutePattern.GET / "links" ?? Doc.p("Get a specific link for a user")
+      RoutePattern.GET / "links" / PathCodec.string("short_url") ?? Doc.p(
+        "Get a specific link for a user"
+      )
     )
       .header(HeaderCodec.authorization)
-      .in[GetLinkIDTO]
       .out[LinkODTO]
+      .tag("links")
 
-  // Endpoint: DELETE /links
+  // Endpoint: DELETE /links/:short_url
   private val deleteLink =
     Endpoint(
-      RoutePattern.DELETE / "links" ?? Doc.p(
+      RoutePattern.DELETE / "links" / PathCodec.string("short_url") ?? Doc.p(
         "Delete a specific link for a user"
       )
     )
       .header(HeaderCodec.authorization)
-      .in[DeleteLinkIDTO]
       .out[DeleteODTO]
-      
+      .tag("links")
 
   val endpoints =
     Seq(getAllLinks, createLink, getLink, deleteLink)

@@ -19,6 +19,7 @@ object AdminEndpoints {
     )
       .header(HeaderCodec.authorization)
       .out[LinksListODTO]
+      .tag("admin")
 
   private val getAllUsers =
     Endpoint(
@@ -28,14 +29,17 @@ object AdminEndpoints {
     )
       .header(HeaderCodec.authorization)
       .out[UsersListODTO]
+      .tag("admin")
 
   private val getUserDetails =
     Endpoint(
-      RoutePattern.GET / "admin" / "users" ?? Doc.p("Get user details")
+      RoutePattern.GET / "admin" / "users" / PathCodec.string("email") ?? Doc.p(
+        "Get user details"
+      )
     )
       .header(HeaderCodec.authorization)
-      .in[GetUserIDTO]
       .out[UserFullODTO]
+      .tag("admin")
 
   private val createUserDetails =
     Endpoint(
@@ -44,6 +48,7 @@ object AdminEndpoints {
       .header(HeaderCodec.authorization)
       .in[CreateUserFullIDTO]
       .out[UserFullODTO]
+      .tag("admin")
 
   val endpoints = Seq(
     getAllLinks,

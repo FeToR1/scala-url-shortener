@@ -1,6 +1,5 @@
 package api.endpoints
 
-
 import domain.models.input.GetLinkIDTO
 import domain.models.output.OriginalUrlODTO
 import zio.http.*
@@ -13,10 +12,12 @@ object ShortLinkEndpoints {
 
   private val getOriginalUrl =
     Endpoint(
-      RoutePattern.GET / "short" ?? Doc.p("Get Original URL from Short URL")
+      RoutePattern.GET / "short" / PathCodec.string("short_url") ?? Doc.p(
+        "Get Original URL from Short URL"
+      )
     )
-      .in[GetLinkIDTO]
       .out[OriginalUrlODTO]
+      .tag("short")
 
   val endpoints = Seq(getOriginalUrl)
 }
