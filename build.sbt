@@ -14,6 +14,14 @@ lazy val root = (project in file("."))
       "dev.zio" %% "zio-config-typesafe" % "4.0.2",
       "dev.zio" %% "zio-logging" % "2.3.0",
       "dev.zio" %% "zio-logging-slf4j" % "2.2.4",
+      // Test
+      "dev.zio" %% "zio-test" % "2.1.6" % Test,
+      "dev.zio" %% "zio-test-sbt" % "2.1.6" % Test,
+      "dev.zio" %% "zio-test-junit" % "2.1.6" % Test,
+      "io.github.scottweaver" %% "zio-2-0-testcontainers-postgresql" % "0.10.0" % Test,
+      "io.github.scottweaver" %% "zio-2-0-db-migration-aspect" % "0.10.0" % Test,
+      "dev.zio" %% "zio-test-magnolia" % "2.1.6" % Test,
+
       // Logging Libraries
       "ch.qos.logback" % "logback-classic" % "1.5.6",
       // Database Libraries
