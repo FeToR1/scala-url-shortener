@@ -36,7 +36,7 @@ final case class JwtServiceLive(private val authConfig: AuthConfig) {
 
   def generateToken(userEmail: String): Task[String] = {
     ZIO.succeed(
-      jwtEncode(userEmail, authConfig.secretKey, authConfig.expiration)
+      jwtEncode(userEmail, authConfig.secretKey, authConfig.expirationSeconds)
     )
   }
 

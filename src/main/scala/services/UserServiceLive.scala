@@ -4,10 +4,12 @@ import domain.models.*
 import domain.models.input.{CreateUserFullIDTO, CreateUserIDTO, GetUserIDTO}
 import domain.models.output.{DeleteODTO, UserFullODTO, UserODTO, UsersListODTO}
 import domain.traits.*
+import domain.utils.PasswordEncoder
 import zio.*
 
 final case class UserServiceLive(
-    repository: UserRepository
+    repository: UserRepository,
+    passwordEncoder: PasswordEncoder
 ) extends UserService {
 
   override def createUser(dto: CreateUserIDTO): Task[Option[UserODTO]] =
@@ -40,11 +42,15 @@ final case class UserServiceLive(
       dto: CreateUserFullIDTO
   ): Task[Option[UserFullODTO]] =
     for {
-      userOpt <- repository.create(User.fromDTO(dto))
+      hashedPassword <- ZIO.attempt(passwordEncoder.encode(dto.password))
+      userOpt <- repository.create(
+        User.fromDTO(dto.copy(password = hashedPassword))
+      )
     } yield userOpt.map(UserFullODTO.fromEntity)
 }
 
 object UserServiceLive {
-  val layer: ZLayer[UserRepository, Nothing, UserServiceLive] =
+  val layer
+      : ZLayer[UserRepository & PasswordEncoder, Nothing, UserServiceLive] =
     ZLayer.fromFunction(UserServiceLive.apply)
 }

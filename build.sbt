@@ -7,11 +7,8 @@ lazy val root = (project in file("."))
     libraryDependencies ++= Seq(
       // ZIO Libraries
       "dev.zio" %% "zio" % "2.1.13",
-      "dev.zio" %% "zio-config-magnolia" % "4.0.2",
-      "dev.zio" %% "zio-config" % "4.0.2",
       "dev.zio" %% "zio-json" % "0.7.3",
       "dev.zio" %% "zio-http" % "3.0.1",
-      "dev.zio" %% "zio-config-typesafe" % "4.0.2",
       "dev.zio" %% "zio-logging" % "2.3.0",
       "dev.zio" %% "zio-logging-slf4j" % "2.2.4",
       // Test

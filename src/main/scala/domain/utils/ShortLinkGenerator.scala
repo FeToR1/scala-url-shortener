@@ -1,17 +1,12 @@
 package domain.utils
 
-import zio.{Task, ULayer, ZIO, ZLayer}
+import zio.{UIO, ULayer, ZIO, ZLayer}
 
 import java.util.UUID
 
-final case class ShortLinkGenerator(private var urlLength: Int = 1) {
-  def generateShortUrl: Task[String] = {
-    ZIO.succeed(UUID.randomUUID().toString.take(urlLength))
-  }
-
-  def incrementUrlLength: Task[Unit] = {
-    ZIO.succeed { urlLength += 1 }
-  }
+final case class ShortLinkGenerator() {
+  def generateShortUrl: UIO[String] =
+    ZIO.succeed(UUID.randomUUID().toString.replace("-", "").take(12))
 }
 
 object ShortLinkGenerator {

@@ -17,8 +17,7 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
     }
       .map(Some(_))
       .mapError {
-        case e: java.sql.SQLException
-            if e.getMessage.contains("duplicate key") =>
+        case e: java.sql.SQLException if e.getSQLState == "23505" =>
           DuplicateKeyError("Duplicate link found")
         case ex =>
           DatabaseError("Error during link creation", Some(ex))
@@ -63,6 +62,17 @@ case class LinkRepositoryLive(quill: Quill.Postgres[SnakeCase])
       querySchema[Link]("links").filter(_.userEmail == lift(email))
     }.mapError { ex =>
       DatabaseError("Error while fetching user links", Some(ex))
+    }
+
+  def getByShortUrlAndUserEmail(
+      shortUrl: String,
+      email: String
+  ): Task[Option[Link]] =
+    run {
+      querySchema[Link]("links")
+        .filter(l => l.shortUrl == lift(shortUrl) && l.userEmail == lift(email))
+    }.map(_.headOption).mapError { ex =>
+      DatabaseError("Error during user-specific link retrieval", Some(ex))
     }
 
   def deleteByShortUrlAndUserEmail(

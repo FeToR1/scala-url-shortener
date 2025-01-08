@@ -16,6 +16,10 @@ trait UserRepository extends CrudRepository[User]
 trait LinkRepository extends CrudRepository[Link] {
   def getAndIncrementClickCount(shortUrl: String): Task[Option[Link]]
   def getAllByUserEmail(email: String): Task[List[Link]]
+  def getByShortUrlAndUserEmail(
+      shortUrl: String,
+      email: String
+  ): Task[Option[Link]]
   def deleteByShortUrlAndUserEmail(
       shortUrl: String,
       email: String

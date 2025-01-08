@@ -32,10 +32,11 @@ final case class LinkServiceLive(
 
       } yield newLink.map(LinkODTO.fromEntity)
 
-    tryCreateLink
-      .catchSome({ case DuplicateKeyError(_) =>
-        shortener.incrementUrlLength *> tryCreateLink // without retry (too long)
-      })
+    tryCreateLink.retry(
+      Schedule
+        .recurs(4)
+        .whileInput[Throwable](_.isInstanceOf[DuplicateKeyError])
+    )
 
   override def deleteLinkForUser(
       dto: DeleteLinkIDTO,
@@ -55,7 +56,9 @@ final case class LinkServiceLive(
       dto: GetLinkIDTO,
       email: String
   ): Task[Option[LinkODTO]] =
-    repository.get(dto.shortUrl).map(_.map(LinkODTO.fromEntity))
+    repository
+      .getByShortUrlAndUserEmail(dto.shortUrl, email)
+      .map(_.map(LinkODTO.fromEntity))
 
   override def getOriginalUrl(
       dto: GetLinkIDTO

@@ -4,10 +4,9 @@ import api.endpoints.{
   LinkEndpoints,
   ShortLinkEndpoints
 }
-import zio.ZLayer
 import zio.http.codec.Doc
 import zio.http.endpoint.openapi.OpenAPI.SecurityScheme.SecurityRequirement
-import zio.http.endpoint.openapi.OpenAPI.{Components, Key, ReferenceOr}
+import zio.http.endpoint.openapi.OpenAPI.{Key, Operation, ReferenceOr}
 import zio.http.endpoint.openapi.{OpenAPI, OpenAPIGen, SwaggerUI}
 
 import scala.collection.immutable.ListMap
@@ -23,24 +22,35 @@ object SwaggerEndpoints {
     description = Some(Doc.p("Use a Bearer token for authentication."))
   )
 
-  private val openAPIFirst = OpenAPIGen.fromEndpoints(
+  private val generated = OpenAPIGen.fromEndpoints(
     title = "Link shortener API",
     version = "1.0",
     allEndpoints
   )
 
-  private val openAPI = openAPIFirst
-    .copy(
-      components = Some(
-        Components(
-          securitySchemes = ListMap(
-            Key.fromString("BearerAuth").get -> ReferenceOr.Or(bearerAuthScheme)
-          ),
-          schemas = openAPIFirst.components.get.schemas
+  private val bearerRequired = SecurityRequirement(Map("BearerAuth" -> Nil))
+
+  private def attachSecurity(operation: Operation): Operation =
+    if (operation.tags.exists(Set("links", "admin")))
+      operation.copy(security = List(bearerRequired))
+    else operation
+
+  private val openAPI = generated.copy(
+    components = generated.components.map(
+      _.copy(
+        securitySchemes = ListMap(
+          Key.fromString("BearerAuth").get -> ReferenceOr.Or(bearerAuthScheme)
         )
-      ),
-      security = List(SecurityRequirement(Map("BearerAuth" -> Nil)))
-    )
+      )
+    ),
+    paths = generated.paths.map { case (path, item) =>
+      path -> item.copy(
+        get = item.get.map(attachSecurity),
+        post = item.post.map(attachSecurity),
+        delete = item.delete.map(attachSecurity)
+      )
+    }
+  )
 
   val swaggerRoutes = SwaggerUI.routes("docs", openAPI)
 }

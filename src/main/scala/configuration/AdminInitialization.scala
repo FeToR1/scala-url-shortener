@@ -2,32 +2,28 @@ package configuration
 
 import domain.exceptions.RepositoryError
 import domain.models.input.CreateUserFullIDTO
-import domain.utils.PasswordEncoder
 import services.UserServiceLive
 import zio.*
 
 object AdminInitialization {
 
-  def run
-      : ZIO[AdminConfig & UserServiceLive & PasswordEncoder, Throwable, Unit] =
+  def run: ZIO[AdminConfig & UserServiceLive, Throwable, Unit] =
     for {
       adminConfig <- ZIO.service[AdminConfig]
       service <- ZIO.service[UserServiceLive]
-      encoder <- ZIO.service[PasswordEncoder]
       _ <- ZIO.foreachDiscard(adminConfig.admins) { admin =>
-        createAdmin(admin.email, admin.password, service, encoder)
+        createAdmin(admin.email, admin.password, service)
       }
     } yield ()
 
   private def createAdmin(
       email: String,
       password: String,
-      service: UserServiceLive,
-      encoder: PasswordEncoder
+      service: UserServiceLive
   ): ZIO[Any, Throwable, Unit] = {
     val userCreateDTO = CreateUserFullIDTO(
       email = email,
-      password = encoder.encode(password),
+      password = password,
       isAdmin = true
     )
 

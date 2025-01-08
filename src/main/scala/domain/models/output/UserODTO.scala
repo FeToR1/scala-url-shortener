@@ -17,7 +17,6 @@ final case class UsersListODTO(
 
 final case class UserFullODTO(
     email: String,
-    password: String,
     createdAt: Instant,
     isAdmin: Boolean
 ) extends OutputDTO
@@ -43,5 +42,5 @@ object UserFullODTO {
   given Schema[UserFullODTO] = DeriveSchema.gen[UserFullODTO]
 
   def fromEntity(user: User): UserFullODTO =
-    UserFullODTO(user.email, user.password, user.createdAt, user.isAdmin)
+    UserFullODTO(user.email, user.createdAt, user.isAdmin)
 }

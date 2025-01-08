@@ -44,7 +44,7 @@ final case class AdminApi(
           .toJsonResponse
           .handleErrors
       }
-    ) @@ apiAspects.requireContentType
+    ) @@ apiAspects.requireContentType @@ apiAspects.requireAdmin
 
   val routes: Routes[Any, Response] =
     routesWithNoContent ++ routesWithContent

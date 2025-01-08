@@ -9,7 +9,6 @@ import repositories.*
 import services.*
 import zio.*
 import zio.http.*
-import zio.http.endpoint.openapi.OpenAPI
 
 object Main extends ZIOAppDefault {
 

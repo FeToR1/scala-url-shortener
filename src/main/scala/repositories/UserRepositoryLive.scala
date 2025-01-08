@@ -16,8 +16,7 @@ case class UserRepositoryLive(quill: Quill.Postgres[SnakeCase])
       querySchema[User]("users").insertValue(lift(user)).returning(identity)
     }.map(Some(_)).mapError { ex =>
       val error = ex match {
-        case e: java.sql.SQLException
-            if e.getMessage.contains("duplicate key") =>
+        case e: java.sql.SQLException if e.getSQLState == "23505" =>
           DuplicateKeyError("Duplicate user found")
         case _ =>
           DatabaseError("Error during user creation", Some(ex))

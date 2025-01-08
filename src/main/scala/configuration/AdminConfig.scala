@@ -1,7 +1,8 @@
 package configuration
 
 import com.typesafe.config.{Config, ConfigFactory}
-import zio.{Layer, ZLayer}
+import domain.utils.Validators
+import zio.{TaskLayer, ZIO, ZLayer}
 
 final case class AdminConfigItem(email: String, password: String)
 
@@ -11,7 +12,7 @@ object AdminConfig {
 
   def load(config: Config = ConfigFactory.load()): AdminConfig = {
     import scala.jdk.CollectionConverters.*
-    val admins = config
+    val configuredAdmins = config
       .getConfigList("admins")
       .asScala
       .toList
@@ -21,8 +22,28 @@ object AdminConfig {
           password = adminConfig.getString("password")
         )
       }
-    AdminConfig(admins)
+    val admin = config.getConfig("bootstrap-admin")
+    val hasEmail = admin.hasPath("email")
+    val hasPassword = admin.hasPath("password")
+    require(
+      hasEmail == hasPassword,
+      "Set both SHORTENER_ADMIN_EMAIL and SHORTENER_ADMIN_PASSWORD to bootstrap an administrator"
+    )
+
+    val bootstrapAdmin = Option.when(hasEmail) {
+      val email = admin.getString("email")
+      val password = admin.getString("password")
+      require(
+        (Validators.validEmail(email) ++ Validators.validPassword(
+          password
+        )).isEmpty,
+        "Invalid bootstrap administrator email or password"
+      )
+      AdminConfigItem(email, password)
+    }
+
+    AdminConfig(configuredAdmins ++ bootstrapAdmin)
   }
 
-  val layer: Layer[Nothing, AdminConfig] = ZLayer.succeed(load())
+  val layer: TaskLayer[AdminConfig] = ZLayer(ZIO.attempt(load()))
 }

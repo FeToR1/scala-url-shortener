@@ -4,27 +4,31 @@ import domain.exceptions.ApiError.UnauthorizedError
 import domain.exceptions.RepositoryError.*
 import domain.models.input.*
 import domain.models.output.TokenODTO
+import domain.traits.UserRepository
 import domain.utils.PasswordEncoder
 import zio.{Task, ZIO, ZLayer}
 
 final case class AuthServiceLive(
     jwtService: JwtServiceLive,
     userService: UserServiceLive,
+    userRepository: UserRepository,
     passwordEncoder: PasswordEncoder
 ) {
 
   def login(
       loginDTO: LoginUserIDTO
   ): Task[TokenODTO] = {
+    val invalidCredentials = UnauthorizedError("Invalid credentials")
     for {
-      userOption <- userService.getUserDetails(GetUserIDTO(loginDTO.email))
+      userOption <- userRepository.get(loginDTO.email)
       user <- ZIO
         .fromOption(userOption)
-        .mapError(_ => NotFoundError("User not found"))
+        .mapError(_ => invalidCredentials)
 
-      _ <- ZIO.fail(
-        UnauthorizedError("Invalid password")
-      ) unless passwordEncoder.matches(loginDTO.password, user.password)
+      matches <- ZIO.attempt(
+        passwordEncoder.matches(loginDTO.password, user.password)
+      )
+      _ <- ZIO.fail(invalidCredentials) unless matches
 
       token <- jwtService.generateToken(user.email)
     } yield TokenODTO(token)
@@ -39,7 +43,9 @@ final case class AuthServiceLive(
         DuplicateKeyError("User already exists")
       ) when userOption.isDefined
 
-      hashedPassword = passwordEncoder.encode(registerDTO.password)
+      hashedPassword <- ZIO.attempt(
+        passwordEncoder.encode(registerDTO.password)
+      )
       newUser = CreateUserIDTO(registerDTO.email, hashedPassword)
 
       createdUserOpt <- userService.createUser(newUser)
@@ -56,7 +62,7 @@ final case class AuthServiceLive(
 
 object AuthServiceLive {
   val layer: ZLayer[
-    JwtServiceLive & UserServiceLive & PasswordEncoder,
+    JwtServiceLive & UserServiceLive & UserRepository & PasswordEncoder,
     Nothing,
     AuthServiceLive
   ] =
