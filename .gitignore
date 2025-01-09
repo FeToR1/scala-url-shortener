@@ -1,1 +1,11 @@
-/.idea
+/.idea/
+/.bsp/
+/.bloop/
+/.metals/
+/.qodo/
+target/
+/project/project/
+.env
+.env.*
+!.env.example
+*~

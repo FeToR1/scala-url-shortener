@@ -1,225 +1,67 @@
-# URL Shortener Service
+# Scala URL Shortener
 
-## Описание
+A REST API for creating and managing short links. Originally built as the final project for T-Bank’s Scala course.
 
-**URL Shortener Service** — это сервис для сокращения длинных URL-адресов. Пользователи могут создавать короткие ссылки, управлять ими и получать оригинальные URL по сокращенным ссылкам. Также предусмотрен административный функционал для управления пользователями и ссылками.
+**Scala 3 · ZIO 2 · ZIO HTTP · Quill · PostgreSQL · Flyway**
 
-### Основные возможности
+## Quick start
 
-- **Сокращение URL-адресов**.
-- **Получение оригинального URL** по короткой ссылке.
-- **Управление ссылками** для авторизованных пользователей.
-- **Управление пользователями и ссылками** для администраторов.
-
-### Swagger UI
-
-Полная документация API доступна через интерфейс Swagger по адресу [`/docs`](http://localhost:8080/docs).
-
----
-
-## Развертывание
-
-### С помощью Docker Compose
-
-Убедитесь, что у вас установлены **Docker** и **Docker Compose**.
-
-1. **Запустите сервис с помощью Docker Compose**:
-
-   ```bash
-   docker-compose up
-   ```
-
-   Сервис будет запущен на `http://localhost:8080`.
-
----
-
-## API Методы
-
-### Ссылки
-
-#### **Создать сокращенную ссылку**
+Install JDK 17, sbt and Docker with the Compose plugin. From the repository root, start PostgreSQL and set a signing key before starting the API.
 
 ```bash
-curl -X 'POST' \
-  'http://localhost:8080/links' \
-  -H 'accept: application/json' \
-  -H 'Authorization: Bearer <jwt token>' \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "originalUrl": "https://example.com"
-  }'
+docker compose up -d --wait postgres
+export SHORTENER_JWT_SECRET="$(openssl rand -hex 64)"
+sbt run
 ```
 
-**Доступ**: Только авторизованные пользователи.
+In PowerShell, use these commands in the same terminal.
 
----
-
-#### **Удалить ссылку пользователя**
-
-```bash
-curl -X 'DELETE' \
-  'http://localhost:8080/links/<linkId>' \
-  -H 'accept: application/json' \
-  -H 'Authorization: Bearer <jwt token>'
+```powershell
+docker compose up -d --wait postgres
+$key = New-Object byte[] 64
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($key)
+$rng.Dispose()
+$env:SHORTENER_JWT_SECRET = [Convert]::ToBase64String($key)
+sbt run
 ```
 
-**Доступ**: Только авторизованные пользователи.
+Flyway applies migrations on startup. Open [Swagger UI](http://localhost:8080/docs) to try the API.
 
----
+## Try the API
 
-#### **Получить все ссылки пользователя**
+1. Send `POST /auth/register` with an email and password. Copy the `token` from the response.
+2. In Swagger UI, click **Authorize**, enter the token and send `POST /links` with `{"originalUrl":"https://example.com/scala"}`.
+3. Copy the `shortUrl` from the response and call `GET /short/{shortUrl}`. You’ll get the original URL as JSON. Then call `GET /links/{shortUrl}` with your token to see the updated `clicksCount`.
 
-```bash
-curl -X 'GET' \
-  'http://localhost:8080/links/all' \
-  -H 'accept: application/json' \
-  -H 'Authorization: Bearer <jwt token>'
-```
+| Method and path | Access | Purpose |
+| --- | --- | --- |
+| `POST /auth/register`, `POST /auth/login` | Public | Get a JWT |
+| `POST /links` | Signed-in user | Create a short link |
+| `GET /links/all` | Signed-in user | List your links |
+| `GET /links/{shortUrl}`, `DELETE /links/{shortUrl}` | Owner | Read or delete a link |
+| `GET /short/{shortUrl}` | Public | Resolve a link and increment its counter |
+| `GET /admin/users/all`, `GET /admin/users/{email}` | Admin | Inspect users |
+| `POST /admin/users`, `GET /admin/links/all` | Admin | Create a user or list all links |
 
-**Доступ**: Только авторизованные пользователи.
+## Configuration
 
----
+| Environment variable | Purpose |
+| --- | --- |
+| `SHORTENER_JWT_SECRET` | Required signing key of at least 64 bytes. JWTs expire after 24 hours |
+| `SHORTENER_ADMIN_EMAIL`, `SHORTENER_ADMIN_PASSWORD` | Optional pair. Creates an administrator on first startup if the email is unused |
+| `SHORTENER_DB_HOST`, `SHORTENER_DB_PORT` | PostgreSQL address. Defaults to `127.0.0.1:5432` |
+| `SHORTENER_DB_NAME`, `SHORTENER_DB_USER`, `SHORTENER_DB_PASSWORD` | Database name and local credentials. Each defaults to `postgres` |
 
-#### **Получить конкретную ссылку пользователя**
+Set the admin variables before `sbt run` to try the admin endpoints. Passwords are stored as bcrypt hashes.
 
-```bash
-curl -X 'GET' \
-  'http://localhost:8080/links/<linkId>' \
-  -H 'accept: application/json' \
-  -H 'Authorization: Bearer <jwt token>'
-```
+## Implementation
 
-**Доступ**: Только авторизованные пользователи.
+- ZIO HTTP routes parse requests and apply JWT and role checks. ZIO layers wire the HTTP, service and repository layers.
+- Quill builds PostgreSQL queries. Authenticated link lookups are scoped to their owner.
+- PostgreSQL increments the counter and returns the resolved link in a single `UPDATE … RETURNING` statement.
+- New short IDs are generated from random UUIDs. The database enforces uniqueness, and inserts retry a bounded number of times on collisions.
 
----
+## Tests
 
-#### **Получить оригинальный URL по сокращенной ссылке**
-
-```bash
-curl -X 'GET' \
-  'http://localhost:8080/short/<shortId>' \
-  -H 'accept: application/json'
-```
-
-**Доступ**: Доступно для всех пользователей.
-
----
-
-#### **Получить все ссылки (административный доступ)**
-
-```bash
-curl -X 'GET' \
-  'http://localhost:8080/admin/links/all' \
-  -H 'accept: application/json' \
-  -H 'Authorization: Bearer <jwt token>'
-```
-
-**Доступ**: Только администраторы.
-
----
-
-### Пользователи
-
-#### **Регистрация нового пользователя**
-
-```bash
-curl -X 'POST' \
-  'http://localhost:8080/auth/register' \
-  -H 'accept: application/json' \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "email": "user@example.com",
-    "password": "password123"
-  }'
-```
-
-**Доступ**: Доступно для всех пользователей.
-
----
-
-#### **Авторизация (получение токена)**
-
-```bash
-curl -X 'POST' \
-  'http://localhost:8080/auth/login' \
-  -H 'accept: application/json' \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "email": "user@example.com",
-    "password": "password123"
-  }'
-```
-
-**Доступ**: Доступно для всех пользователей.
-
----
-
-#### **Создание пользователя (административный доступ)**
-
-```bash
-curl -X 'POST' \
-  'http://localhost:8080/admin/users' \
-  -H 'accept: application/json' \
-  -H 'Authorization: Bearer <jwt token>' \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "email": "admin@example.com",
-    "password": "adminpass",
-    "isAdmin": true
-  }'
-```
-
-**Доступ**: Только администраторы.
-
----
-
-#### **Получить всех пользователей (административный доступ)**
-
-```bash
-curl -X 'GET' \
-  'http://localhost:8080/admin/users/all' \
-  -H 'accept: application/json' \
-  -H 'Authorization: Bearer <jwt token>'
-```
-
-**Доступ**: Только администраторы.
-
----
-
-#### **Получить информацию о пользователе по email**
-
-```bash
-curl -X 'GET' \
-  'http://localhost:8080/admin/users/<email>' \
-  -H 'accept: application/json' \
-  -H 'Authorization: Bearer <jwt token>'
-```
-
-**Доступ**: Только администраторы.
-
----
-
-#### **Удалить пользователя по email**
-
-```bash
-curl -X 'DELETE' \
-  'http://localhost:8080/admin/users/<email>' \
-  -H 'accept: application/json' \
-  -H 'Authorization: Bearer <jwt token>'
-```
-
-**Доступ**: Только администраторы.
-
----
-
-### Примечание
-
-Для выполнения запросов, требующих авторизации, необходимо передавать JWT-токен в заголовке:
-
-```
-Authorization: Bearer <jwt token>
-```
-
-Токен можно получить через метод авторизации `/auth/login` и `/auth/register`.
-
----
+Run `sbt test` with Docker running. ZIO Test covers the utilities, and Testcontainers starts PostgreSQL for repository and API-level checks. GitHub Actions runs the test suite.
