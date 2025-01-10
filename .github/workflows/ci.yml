@@ -21,3 +21,6 @@ jobs:
           cache: sbt
       - uses: sbt/setup-sbt@v1
       - run: sbt test
+        env:
+          # Match a Docker API version supported by the hosted runner.
+          JAVA_TOOL_OPTIONS: -Dapi.version=1.44
